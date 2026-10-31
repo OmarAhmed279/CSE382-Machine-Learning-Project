@@ -1,35 +1,28 @@
 import os
-import numpy as np
 import pandas as pd
-import csv
 import matplotlib.pyplot as plt
 
-script_dir = os.path.dirname(os.path.abspath(__file__))
+#automatic path handling
+script_dir = os.path.dirname(os.path.abspath(__file__)) #get full path of this file
+parent_dir = os.path.dirname(script_dir) #get path of parent
+file_path = os.path.join(parent_dir, 'data/H2.csv') #path of data, should always be in a folder named 'data'
 
-parent_dir = os.path.dirname(script_dir)
-
-file_path = os.path.join(parent_dir, 'data/H2.csv')
-
+#loads the dataset
 dataset = pd.read_csv(file_path)
 
+#describe dataset before any processing
 print(dataset['ADR'].describe())
 
-num_of_entries = len(dataset)
-
-num_of_dup_entries = dataset.duplicated(keep='first').sum()
-
-#dataset = dataset.drop_duplicates(keep='first').reset_index(drop=True)
-
-remaining_entries = len(dataset)
-
-print(f"NUM: {num_of_entries}\nNUM OF DUPES: {num_of_dup_entries}\nREMAINING: {remaining_entries}\n PERCENTAGE OF DUPES: {num_of_dup_entries/num_of_entries * 100}%")
+num_of_entries, num_of_dup_entries = len(dataset), dataset.duplicated(keep='first').sum()
+#drop duplicates, keep='first' (keeps first iteration, delete any duplicate of it afterwards)
+dataset = dataset.drop_duplicates(keep='first').reset_index(drop=True)
+print(f"NUM: {num_of_entries}\nNUM OF DUPES: {num_of_dup_entries}\nREMAINING: {len(dataset)}\nPERCENTAGE OF DUPES: {num_of_dup_entries/num_of_entries * 100}%")
 
 ADR = dataset['ADR'].dropna()
+print(f"NUM AFTER DROPNA: {len(ADR)}")
 
-lower_bound = ADR.quantile(0.1)
-upper_bound = ADR.quantile(0.99)
-
-ADR_clean = ADR[(ADR >= lower_bound) & (ADR <= upper_bound)]
+ADR_clean = ADR[(ADR > 0) & (ADR <= ADR.quantile(0.99))]
+print(ADR_clean.describe())
 
 fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(14, 10))
 
@@ -64,6 +57,3 @@ ax4.grid(axis='y', linestyle='--', alpha=0.7)
 plt.suptitle('Exploratory Data Analysis: ADR Overview', fontsize=14, fontweight='bold')
 plt.tight_layout()
 plt.show()
-
-
-

@@ -3,3 +3,4 @@
 3- decided to limit by 99th percentile
 4- decided against 1st percentile as low ADR can represent promotions regarding long stays (as was observed with the low ADR's), however did remove 0 ADR's as completely free packages skews the data (1.3% of data)
 5- removed duplicates
+6- what features are important for predicting ADR?

@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
-import src.data.Dataset as Dataset
+import src.data.loader as loader
 
-dataset = Dataset.getDataset()
+dataset = loader.get_dataset()
 
 #describe dataset before any processing
 print(dataset['ADR'].describe())

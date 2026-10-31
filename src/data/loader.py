@@ -1,7 +1,7 @@
 import os
 import pandas as pd
 
-def getDataset():
+def get_dataset():
     script_dir = os.path.dirname(os.path.abspath(__file__))
     src_dir = os.path.dirname(script_dir)
     project_dir = os.path.dirname(src_dir)

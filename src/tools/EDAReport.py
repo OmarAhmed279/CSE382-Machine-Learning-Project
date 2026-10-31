@@ -1,14 +1,7 @@
-import os
-import pandas as pd
 import matplotlib.pyplot as plt
+import src.data.Dataset as Dataset
 
-#automatic path handling
-script_dir = os.path.dirname(os.path.abspath(__file__)) #get full path of this file
-parent_dir = os.path.dirname(script_dir) #get path of parent
-file_path = os.path.join(parent_dir, 'data/H2.csv') #path of data, should always be in a folder named 'data'
-
-#loads the dataset
-dataset = pd.read_csv(file_path)
+dataset = Dataset.getDataset()
 
 #describe dataset before any processing
 print(dataset['ADR'].describe())

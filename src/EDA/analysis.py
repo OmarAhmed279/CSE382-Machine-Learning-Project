@@ -2,9 +2,9 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 def process_and_correlate(df, name):
-    print(f"\n{'=' * 50}")
+    print("\n" + "=" * 50)
     print(f"--- EDA: {name} ---")
-    print(f"{'=' * 50}")
+    print("=" * 50)
     print(f"Total rows: {len(df)}")
 
     # Missing Data
@@ -32,10 +32,40 @@ def process_and_correlate(df, name):
     return top_20_sorted
 
 
+def analyze_company_duplicates(df_raw):
+    """Checks if duplicate rows are driven by corporate company IDs."""
+    print("\n--- COMPANY DUPLICATE CHECK ---")
+
+    # Isolate all rows that are part of a duplicate group
+    dups = df_raw[df_raw.duplicated(keep=False)]
+
+    if len(dups) == 0:
+        print("No duplicate rows found.")
+        return
+
+    has_company = dups['Company'].notna().sum()
+    no_company = dups['Company'].isna().sum()
+
+    print(f"Total rows involved in duplication: {len(dups)}")
+    print(f"  - Associated with a Company ID: {has_company} ({(has_company / len(dups)) * 100:.2f}%)")
+    print(f"  - No Company ID (Individual/Other): {no_company} ({(no_company / len(dups)) * 100:.2f}%)")
+
+    print("\nTop Company IDs driving duplicate rows:")
+    top_companies = dups['Company'].value_counts().head(5)
+    if not top_companies.empty:
+        for comp_id, count in top_companies.items():
+            print(f"  Company {int(comp_id)}: {count} entries")
+    else:
+        print("  No specific company IDs found in duplicates.")
+
+
 def main():
     file_path = r'C:\Users\DELL\CSE382-Machine-Learning-Project\data\H2.csv'
     print("Loading data...")
     df_raw = pd.read_csv(file_path)
+
+    # --- FIX DIRTY DATA (The 'NULL' strings in Company column) ---
+    df_raw['Company'] = pd.to_numeric(df_raw['Company'], errors='coerce')
 
     # --- CALCULATE DUPLICATES ---
     raw_count = len(df_raw)
@@ -44,15 +74,20 @@ def main():
     dup_count = raw_count - dedup_count
     dup_pct = (dup_count / raw_count) * 100
 
-    print(f"\n--- DUPLICATE ANALYSIS ---")
+    print("\n--- DUPLICATE ANALYSIS ---")
     print(f"Original Rows: {raw_count}")
     print(f"Duplicate Rows Dropped: {dup_count}")
     print(f"Percentage of Duplicates: {dup_pct:.2f}%")
     print(f"Remaining Rows: {dedup_count}")
 
+    # --- RUN COMPANY CHECK ON DUPLICATES ---
+    analyze_company_duplicates(df_raw)
+
     # --- HANDLE LEAKAGE (Drop from raw data before analysis) ---
-    leaky_cols = ['ReservationStatus', 'ReservationStatusDate', 'AssignedRoomType', 'BookingChanges',
-                  'DaysInWaitingList']
+    leaky_cols = [
+        'ReservationStatus', 'ReservationStatusDate', 'AssignedRoomType',
+        'BookingChanges', 'DaysInWaitingList'
+    ]
     df_raw = df_raw.drop(columns=[col for col in leaky_cols if col in df_raw.columns])
     df_dedup = df_dedup.drop(columns=[col for col in leaky_cols if col in df_dedup.columns])
 
@@ -82,6 +117,7 @@ def main():
     plt.tight_layout()
     print("\nDisplaying comparison graph... (Close window to end the script)")
     plt.show(block=True)
+
 
 if __name__ == '__main__':
     main()

@@ -43,4 +43,6 @@ d.scaling:here im unsure what to do, as our strongest features are binary so KNN
 
 11.split full preprocessing pipeline on both folders for modularity
 
-12.
+12.got paranioid and went back to dropping vs keeping data:
+1.sadly vast majorty of redundancy isnt by companies
+2.when you look at seasonally redundancy almost 1:1 matches bussiness hotels chart hence those are companies ordering multiple rooms for confrences which also explains why pruned data have almost nonexistant covarince as third data is pruned

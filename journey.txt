@@ -14,3 +14,6 @@ Baseline Linear Regression Results:
 MAE:  22.1022
 RMSE: 27.8699
 R2:   0.3389
+10- went back and ran a correlation matrix on all numerical and (some) categorical data, then chose the highest contenders and added them to the features list (also removed some that had weak correlation with ADR)
+11- current features list: numeric_features = ["ArrivalDateYear", "LeadTime", "Adults", "Children", "StaysInWeekendNights", "StaysInWeekNights"]
+categorical_features = ["Meal", "ReservedRoomType", "MarketSegment"]

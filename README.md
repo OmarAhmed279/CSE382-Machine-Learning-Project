@@ -36,18 +36,21 @@ python main.py analyze
 python main.py train --task regression
 python main.py train --task classification
 python main.py cluster
+python main.py gui
 python main.py all
 ```
+
+`python main.py all` runs every Milestone 1 task and opens the dashboard automatically when it finishes. Use `python main.py gui` when the outputs already exist and you only want to reopen the dashboard.
 
 ## Dashboard
 
 The dashboard is written in plain HTML, CSS, and JavaScript. After generating the outputs, open it with:
 
 ```powershell
-Start-Process .\gui\index.html
+python main.py gui
 ```
 
-You can also double-click `gui/index.html`. It shows the dataset audit, validation metrics, EDA figures, clustering results, leakage decisions, and locked-test status without rerunning the models.
+It shows the dataset audit, validation metrics, EDA figures, clustering results, leakage decisions, and locked-test status without rerunning the models.
 
 Results and figures are written to `outputs/`. Each command uses random seed 42 and paths relative to the repository, so it is not tied to one team member's computer.
 

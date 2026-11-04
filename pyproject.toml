@@ -1,0 +1,15 @@
+[project]
+name = "cse382-machine-learning-project"
+version = "0.1.0"
+description = "CSE382 City Hotel end-to-end machine learning project"
+requires-python = ">=3.11"
+dependencies = [
+    "joblib>=1.4",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+]
+
+[tool.setuptools.packages.find]
+include = ["src*"]

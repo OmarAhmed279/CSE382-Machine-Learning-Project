@@ -1,0 +1,54 @@
+{
+  "task": "classification",
+  "model": "LogisticRegression baseline",
+  "prediction_point": "booking creation",
+  "selection_partition": "validation",
+  "random_state": 42,
+  "rows_after_cleaning": 53043,
+  "split_rows": {
+    "train": 33947,
+    "validation": 8487,
+    "final_test_locked": 10609
+  },
+  "accuracy": 0.7661128785200896,
+  "precision": 0.6632768361581921,
+  "recall": 0.4580569644947327,
+  "F1": 0.5418878375259636,
+  "ROC_AUC": 0.808871666943727,
+  "confusion_matrix": [
+    [
+      5328,
+      596
+    ],
+    [
+      1389,
+      1174
+    ]
+  ],
+  "features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateWeekNumber",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "StaysInWeekNights",
+    "Adults",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "RequiredCarParkingSpaces",
+    "TotalOfSpecialRequests",
+    "ADR",
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "DepositType",
+    "CustomerType"
+  ],
+  "final_test_evaluated": false
+}

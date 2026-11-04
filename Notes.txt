@@ -17,7 +17,7 @@ ReservationStatus; literal cheating, tells you if cancaled or not
 ReservationStatusDate; directly related to ReservationStatus
 AssignedRoomType; cant know till date comes which is defintion of leakage
 BookingChanges; i assume that we only predict when user hits book so its always zero(unsure if this is right or wrong)
-DaysInWaitingList; i assume that we only predict when user hits book so its always zerounsure if this is right or wrong)
+DaysInWaitingList; i assume that we only predict when user hits book so its always zero unsure if this is right or wrong)
 
 7.conclusion of eda:
 a.very high amount of duplicates although they seem as clean data as dropping them fucks up corelation
@@ -46,3 +46,30 @@ d.scaling:here im unsure what to do, as our strongest features are binary so KNN
 12.got paranioid and went back to dropping vs keeping data:
 1.sadly vast majorty of redundancy isnt by companies
 2.when you look at seasonally redundancy almost 1:1 matches bussiness hotels chart hence those are companies ordering multiple rooms for confrences which also explains why pruned data have almost nonexistant covarince as third data is pruned
+
+13.a better way was to look at "Groups" in MarketSegment as it shows
+
+14.did the base logistical model:
+========================================
+  LOGISTIC REGRESSION BASELINE METRICS
+========================================
+Accuracy:  0.8112
+Precision: 0.8364
+Recall:    0.6805
+F1-Score:  0.7505
+
+Confusion Matrix:
+[[8365  881]
+ [2115 4505]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.80      0.90      0.85      9246
+           1       0.84      0.68      0.75      6620
+
+    accuracy                           0.81     15866
+   macro avg       0.82      0.79      0.80     15866
+weighted avg       0.81      0.81      0.81     15866
+
+14.

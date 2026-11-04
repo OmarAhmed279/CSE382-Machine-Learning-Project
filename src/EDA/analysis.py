@@ -1,62 +1,65 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 
-def process_and_correlate(df, name):
+
+def print_header(title):
     print("\n" + "=" * 50)
-    print(f"--- EDA: {name} ---")
+    print(f"  {title}")
     print("=" * 50)
+
+
+def process_and_correlate(df, name):
+    print_header(f"EDA: {name}")
     print(f"Total rows: {len(df)}")
 
-    # Missing Data
+    # Missing Data check
     missing = df.isnull().sum()
     missing = missing[missing > 0].sort_values()
-    print("\nMissing Data:")
+    print("\nMissing Data (>0):")
     if not missing.empty:
         for col, count in missing.items():
-            print(f"  {col}: {count} missing ({(count / len(df)) * 100:.2f}%)")
+            print(f"  - {col}: {count} missing ({(count / len(df)) * 100:.2f}%)")
     else:
-        print("  No missing data found.")
+        print("  None")
 
-    # Encoding and Correlation
+    # Correlations
     df_encoded = pd.get_dummies(df, drop_first=True)
     correlations = df_encoded.corr()['IsCanceled'].drop('IsCanceled')
+    top_10 = correlations.abs().sort_values(ascending=False).head(10).index
 
-    # Top 20 features by absolute value
-    top_20_abs_index = correlations.abs().sort_values(ascending=False).head(20).index
-    top_20_sorted = correlations[top_20_abs_index]
+    print("\nTop 10 Predictors of Cancellation:")
+    for col in top_10:
+        val = correlations[col]
+        print(f"  {col:.<40} {val:+.4f}")
 
-    print("\nTop 20 Predictors of Cancellation:")
-    for col, val in top_20_sorted.items():
-        print(f"  {col:.<45} {val:.4f}")
-
-    return top_20_sorted
+    return correlations[top_10]
 
 
-def analyze_company_duplicates(df_raw):
-    """Checks if duplicate rows are driven by corporate company IDs."""
-    print("\n--- COMPANY DUPLICATE CHECK ---")
+def analyze_duplicates(df_raw):
+    print_header("DUPLICATE & GROUP SEGMENT ANALYSIS")
 
-    # Isolate all rows that are part of a duplicate group
+    raw_count = len(df_raw)
+    df_dedup = df_raw.drop_duplicates()
+    dup_count = raw_count - len(df_dedup)
+
     dups = df_raw[df_raw.duplicated(keep=False)]
 
-    if len(dups) == 0:
-        print("No duplicate rows found.")
-        return
+    print(f"Original Rows : {raw_count}")
+    print(f"Unique Rows   : {len(df_dedup)}")
+    print(f"Duplicate Rows: {dup_count} ({(dup_count / raw_count) * 100:.2f}%)")
+    print(f"Rows in Duplication Pools: {len(dups)}")
 
-    has_company = dups['Company'].notna().sum()
-    no_company = dups['Company'].isna().sum()
+    print("\nMarket Segment Breakdown (Within Duplicates):")
+    seg_counts = dups['MarketSegment'].value_counts()
+    for seg, count in seg_counts.items():
+        print(f"  - {seg}: {count} entries ({(count / len(dups)) * 100:.2f}%)")
 
-    print(f"Total rows involved in duplication: {len(dups)}")
-    print(f"  - Associated with a Company ID: {has_company} ({(has_company / len(dups)) * 100:.2f}%)")
-    print(f"  - No Company ID (Individual/Other): {no_company} ({(no_company / len(dups)) * 100:.2f}%)")
+    print("\nDistribution Channel Breakdown (Within Duplicates):")
+    chan_counts = dups['DistributionChannel'].value_counts()
+    for chan, count in chan_counts.items():
+        print(f"  - {chan}: {count} entries ({(count / len(dups)) * 100:.2f}%)")
 
-    print("\nTop Company IDs driving duplicate rows:")
-    top_companies = dups['Company'].value_counts().head(5)
-    if not top_companies.empty:
-        for comp_id, count in top_companies.items():
-            print(f"  Company {int(comp_id)}: {count} entries")
-    else:
-        print("  No specific company IDs found in duplicates.")
+    return df_dedup
 
 
 def main():
@@ -64,58 +67,40 @@ def main():
     print("Loading data...")
     df_raw = pd.read_csv(file_path)
 
-    # --- FIX DIRTY DATA (The 'NULL' strings in Company column) ---
+    # Clean dirty NULL strings
     df_raw['Company'] = pd.to_numeric(df_raw['Company'], errors='coerce')
 
-    # --- CALCULATE DUPLICATES ---
-    raw_count = len(df_raw)
-    df_dedup = df_raw.drop_duplicates()
-    dedup_count = len(df_dedup)
-    dup_count = raw_count - dedup_count
-    dup_pct = (dup_count / raw_count) * 100
+    # Run Duplicate & Group Analysis
+    df_dedup = analyze_duplicates(df_raw)
 
-    print("\n--- DUPLICATE ANALYSIS ---")
-    print(f"Original Rows: {raw_count}")
-    print(f"Duplicate Rows Dropped: {dup_count}")
-    print(f"Percentage of Duplicates: {dup_pct:.2f}%")
-    print(f"Remaining Rows: {dedup_count}")
+    print("\nMarket Segment Breakdown (In Cleaned/Unduplicated Data):")
+    clean_seg_counts = df_dedup['MarketSegment'].value_counts()
+    for seg, count in clean_seg_counts.items():
+        print(f"  - {seg}: {count} entries ({(count / len(df_dedup)) * 100:.2f}%)")
+    # Handle Leakage columns
+    leaky_cols = ['ReservationStatus', 'ReservationStatusDate', 'AssignedRoomType', 'BookingChanges',
+                  'DaysInWaitingList']
+    df_clean_raw = df_raw.drop(columns=[col for col in leaky_cols if col in df_raw.columns])
+    df_clean_dedup = df_dedup.drop(columns=[col for col in leaky_cols if col in df_dedup.columns])
 
-    # --- RUN COMPANY CHECK ON DUPLICATES ---
-    analyze_company_duplicates(df_raw)
+    # Run comparative EDA
+    corr_raw = process_and_correlate(df_clean_raw, "WITH Duplicates Kept")
+    corr_dedup = process_and_correlate(df_clean_dedup, "WITHOUT Duplicates (Dropped)")
 
-    # --- HANDLE LEAKAGE (Drop from raw data before analysis) ---
-    leaky_cols = [
-        'ReservationStatus', 'ReservationStatusDate', 'AssignedRoomType',
-        'BookingChanges', 'DaysInWaitingList'
-    ]
-    df_raw = df_raw.drop(columns=[col for col in leaky_cols if col in df_raw.columns])
-    df_dedup = df_dedup.drop(columns=[col for col in leaky_cols if col in df_dedup.columns])
+    # Clean Side-by-Side Visualization
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6))
 
-    # --- RUN EDA ON BOTH ---
-    corr_raw = process_and_correlate(df_raw, "WITH DUPLICATES (Original Data)")
-    corr_dedup = process_and_correlate(df_dedup, "WITHOUT DUPLICATES (Cleaned Data)")
-
-    # --- VISUALIZE COMPARISON SIDE-BY-SIDE ---
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 8))
-
-    corr_raw_plot = corr_raw.sort_values()
-    colors1 = ['#2ca02c' if val < 0 else '#d62728' for val in corr_raw_plot.values]
-    corr_raw_plot.plot(kind='barh', color=colors1, ax=ax1)
-    ax1.set_title('Top Predictors (WITH Duplicates)', fontsize=14, pad=15)
+    corr_raw.sort_values().plot(kind='barh', color='#d62728', ax=ax1)
+    ax1.set_title('Top Predictors (WITH Duplicates)', fontsize=12, fontweight='bold')
     ax1.spines['top'].set_visible(False)
     ax1.spines['right'].set_visible(False)
-    ax1.grid(axis='x', linestyle='--', alpha=0.5)
 
-    corr_dedup_plot = corr_dedup.sort_values()
-    colors2 = ['#2ca02c' if val < 0 else '#d62728' for val in corr_dedup_plot.values]
-    corr_dedup_plot.plot(kind='barh', color=colors2, ax=ax2)
-    ax2.set_title('Top Predictors (WITHOUT Duplicates)', fontsize=14, pad=15)
+    corr_dedup.sort_values().plot(kind='barh', color='#1f77b4', ax=ax2)
+    ax2.set_title('Top Predictors (WITHOUT Duplicates)', fontsize=12, fontweight='bold')
     ax2.spines['top'].set_visible(False)
     ax2.spines['right'].set_visible(False)
-    ax2.grid(axis='x', linestyle='--', alpha=0.5)
 
     plt.tight_layout()
-    print("\nDisplaying comparison graph... (Close window to end the script)")
     plt.show(block=True)
 
 

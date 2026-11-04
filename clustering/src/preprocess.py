@@ -128,7 +128,7 @@ def get_clustering_feature_groups():
     """
     zero_impute_numeric = [
         'Children', 'Babies', 'RequiredCarParkingSpaces', 
-        'TotalOfSpecialRequests', 'BookingChanges', 'DaysInWaitingList'
+        'TotalOfSpecialRequests'
     ]
     
     median_impute_numeric = [
@@ -138,8 +138,7 @@ def get_clustering_feature_groups():
     
     categorical_features = [
         'Country', 'ArrivalDateMonth', 'Meal', 'MarketSegment', 
-        'DistributionChannel', 'ReservedRoomType', 'AssignedRoomType', 
-        'DepositType', 'CustomerType', 'IsRepeatedGuest'
+        'ReservedRoomType', 'CustomerType', 'IsRepeatedGuest'
     ]
     
     return zero_impute_numeric, median_impute_numeric, categorical_features

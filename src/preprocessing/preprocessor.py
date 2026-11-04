@@ -5,5 +5,7 @@ def preprocess(dataset: pd.DataFrame):
     return dataset
 
 def clean_adr(dataset: pd.DataFrame):
-    mask = (dataset['ADR'] > 0) & (dataset['ADR'] <= dataset['ADR'].quantile(0.99))
+    # Reviewed improvement: use a fixed domain rule so validation/test targets do
+    # not influence a percentile calculated before the supervised split.
+    mask = (dataset['ADR'] > 0) & (dataset['ADR'] <= 1000)
     return dataset[mask].copy()

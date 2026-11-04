@@ -1,0 +1,18 @@
+{
+    "model_name": "LinearRegression_Baseline",
+    "run_time": "2026-11-04T21:32:32.363973",
+    "MAE": 20.396979528441083,
+    "RMSE": 27.298303286502723,
+    "R2": 0.5349363546517976,
+    "features": [
+        "ArrivalDateYear",
+        "LeadTime",
+        "Adults",
+        "Children",
+        "StaysInWeekendNights",
+        "StaysInWeekNights",
+        "Meal",
+        "ReservedRoomType",
+        "MarketSegment"
+    ]
+}

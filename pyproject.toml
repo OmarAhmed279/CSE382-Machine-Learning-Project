@@ -1,0 +1,11 @@
+[project]
+name = "cse382-clustering-m1"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "joblib>=1.4",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+]

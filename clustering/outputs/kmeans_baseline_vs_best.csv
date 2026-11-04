@@ -1,0 +1,3 @@
+config,silhouette,davies_bouldin,calinski_harabasz
+"baseline (k=8, defaults)",0.11133144139967444,2.136337008786821,7257.117118205664
+"k-sweep best (k=3, n_init=20)",0.1355900132043096,2.1157074872707757,11552.112730910425

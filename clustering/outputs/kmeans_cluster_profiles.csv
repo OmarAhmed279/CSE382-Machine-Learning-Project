@@ -1,0 +1,4 @@
+cluster,size,nights,lead_time,adr,adults,has_kids,special_requests,repeated_guest,prev_cancel,parking,share_%,top_MarketSegment,top_MarketSegment_%,top_CustomerType,top_CustomerType_%,top_Meal,top_Meal_%,top_Country_grp,top_Country_grp_%,posthoc_cancel_rate_%
+0,29582,3.76,90.88,129.67,2.12,0.14,1.09,0.0,0.01,0.03,37.49,Online TA,88.35,Transient,90.99,BB,76.28,Other,46.54,34.97
+1,33299,2.87,173.72,88.7,1.82,0.01,0.11,0.01,0.13,0.01,42.2,Offline TA/TO,40.97,Transient,58.42,BB,81.37,PRT,61.34,57.89
+2,16018,1.8,13.78,97.11,1.45,0.05,0.45,0.09,0.05,0.05,20.3,Online TA,45.92,Transient,79.09,BB,77.34,PRT,44.95,21.51

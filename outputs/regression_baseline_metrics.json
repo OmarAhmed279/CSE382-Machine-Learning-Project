@@ -1,0 +1,41 @@
+{
+  "task": "regression",
+  "model": "LinearRegression baseline",
+  "selection_partition": "validation",
+  "random_state": 42,
+  "rows_after_cleaning": 52320,
+  "split_rows": {
+    "train": 33484,
+    "validation": 8372,
+    "final_test_locked": 10464
+  },
+  "MAE": 15.999863815361433,
+  "MSE": 484.57686528274843,
+  "RMSE": 22.01310667040771,
+  "R2": 0.6866790416989295,
+  "features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateWeekNumber",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "StaysInWeekNights",
+    "Adults",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "RequiredCarParkingSpaces",
+    "TotalOfSpecialRequests",
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "DepositType",
+    "CustomerType"
+  ],
+  "final_test_evaluated": false
+}

@@ -1,6 +1,22 @@
-#this is only for regression for now, should add all the other models and a way to set the values of these lists from a config file
-numeric_features = ["ArrivalDateYear", "LeadTime", "Adults", "Children", "StaysInWeekendNights", "StaysInWeekNights"]
-categorical_features = ["Meal", "ReservedRoomType", "MarketSegment"]
+"""Features that are available at booking creation time."""
 
-def get_features(dataset):
-    return dataset[numeric_features + categorical_features], dataset['ADR'], numeric_features, categorical_features
+REGRESSION_NUMERIC = [
+    "LeadTime", "ArrivalDateYear", "ArrivalDateWeekNumber", "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights", "StaysInWeekNights", "Adults", "Children", "Babies",
+    "IsRepeatedGuest", "PreviousCancellations", "PreviousBookingsNotCanceled",
+    "RequiredCarParkingSpaces", "TotalOfSpecialRequests",
+]
+REGRESSION_CATEGORICAL = [
+    "ArrivalDateMonth", "Meal", "Country", "MarketSegment", "DistributionChannel",
+    "ReservedRoomType", "DepositType", "CustomerType",
+]
+
+CLASSIFICATION_NUMERIC = REGRESSION_NUMERIC + ["ADR"]
+CLASSIFICATION_CATEGORICAL = REGRESSION_CATEGORICAL
+
+FUTURE_OR_OUTCOME_COLUMNS = [
+    "IsCanceled", "AssignedRoomType", "BookingChanges", "DaysInWaitingList",
+    "ReservationStatus", "ReservationStatusDate",
+]
+
+ID_COLUMNS = ["Agent", "Company"]

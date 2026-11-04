@@ -41,7 +41,8 @@ numeric_transformer = Pipeline(
 categorical_transformer = Pipeline(
     steps=[
         ("imputer", SimpleImputer(strategy="constant", fill_value="missing")),
-        ("onehot", OneHotEncoder(handle_unknown="error")), #incase i missed any values, i want to know
+        # Validation and future inference may contain a category absent from training.
+        ("onehot", OneHotEncoder(handle_unknown="ignore")),
     ]
 )
 

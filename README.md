@@ -39,6 +39,16 @@ python main.py cluster
 python main.py all
 ```
 
+## Dashboard
+
+The dashboard is written in plain HTML, CSS, and JavaScript. After generating the outputs, open it with:
+
+```powershell
+Start-Process .\gui\index.html
+```
+
+You can also double-click `gui/index.html`. It shows the dataset audit, validation metrics, EDA figures, clustering results, leakage decisions, and locked-test status without rerunning the models.
+
 Results and figures are written to `outputs/`. Each command uses random seed 42 and paths relative to the repository, so it is not tied to one team member's computer.
 
 ## Current repository structure

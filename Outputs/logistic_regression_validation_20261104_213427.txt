@@ -1,0 +1,25 @@
+========================================
+  LOGISTIC REGRESSION BASELINE - VALIDATION
+========================================
+Training rows: 50771
+Validation rows: 12693
+Final test rows locked until Milestone 2: 15866
+Accuracy:  0.8050
+Precision: 0.8292
+Recall:    0.6709
+F1-Score:  0.7417
+ROC-AUC:   0.8816
+
+Confusion Matrix:
+[[6665  732]
+ [1743 3553]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.79      0.90      0.84      7397
+           1       0.83      0.67      0.74      5296
+
+    accuracy                           0.81     12693
+   macro avg       0.81      0.79      0.79     12693
+weighted avg       0.81      0.81      0.80     12693

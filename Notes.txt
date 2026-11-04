@@ -73,3 +73,5 @@ Classification Report:
 weighted avg       0.81      0.81      0.81     15866
 
 14.
+
+15.reviewed improvement by 0saiog: removed the hard-coded DELL path, stopped combining train and test before encoding, added a separate validation split, locked the real final test for M2, and added ROC-AUC

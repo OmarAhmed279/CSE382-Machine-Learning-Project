@@ -3,165 +3,204 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>City Hotel ML Lab</title>
+  <title>City ML — Hotel booking intelligence</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-icon">H</div>
-      <div>
-        <strong>City Hotel ML</strong>
-        <span>CSE382 · Milestone 1</span>
+  <div class="page-grid">
+    <header class="topbar frame">
+      <a class="wordmark" href="#" data-view-link="overview" aria-label="City ML home">
+        <span class="logo-mark"><i></i><i></i><i></i></span>
+        <b>City ML</b>
+      </a>
+
+      <nav aria-label="Dashboard navigation">
+        <button class="nav-button active" data-view="overview">Overview</button>
+        <button class="nav-button" data-view="regression">Regression</button>
+        <button class="nav-button" data-view="classification">Classification</button>
+        <button class="nav-button" data-view="clustering">Clustering</button>
+        <button class="nav-button" data-view="audit">Leakage audit</button>
+      </nav>
+
+      <div class="top-actions">
+        <span class="shortcut">Ctrl + Shift + M</span>
+        <button class="run-button" data-view-link="overview">M1 ready <kbd>↵</kbd></button>
       </div>
-    </div>
-
-    <nav aria-label="Dashboard sections">
-      <button class="nav-button active" data-view="overview">Overview</button>
-      <button class="nav-button" data-view="regression">ADR Regression</button>
-      <button class="nav-button" data-view="classification">Cancellation</button>
-      <button class="nav-button" data-view="clustering">Segments</button>
-      <button class="nav-button" data-view="audit">Leakage Audit</button>
-    </nav>
-
-    <div class="pipeline-card">
-      <p class="eyebrow">Pipeline status</p>
-      <p><i class="dot good"></i> Dataset checked</p>
-      <p><i class="dot good"></i> Three baselines done</p>
-      <p><i class="dot locked"></i> Final tests locked</p>
-    </div>
-  </aside>
-
-  <main>
-    <header class="hero">
-      <div>
-        <p class="eyebrow">END-TO-END MACHINE LEARNING</p>
-        <h1>City Hotel ML Lab</h1>
-        <p>Regression, cancellation prediction, and booking segments in one place.</p>
-      </div>
-      <div class="hero-lock">LOCKED TEST<br><strong>UNTIL M2</strong></div>
     </header>
 
-    <section id="overview" class="view active">
-      <div class="section-title">
-        <div><p class="eyebrow">DATASET</p><h2>Quick look</h2></div>
-        <span class="pill">H2 · CITY HOTEL ONLY</span>
-      </div>
-      <div class="metrics four">
-        <article class="metric"><span>Raw bookings</span><strong>79,330</strong><small>verified rows</small></article>
-        <article class="metric"><span>Source variables</span><strong>31</strong><small>original labels</small></article>
-        <article class="metric"><span>Cancellation rate</span><strong>41.7%</strong><small>raw target balance</small></article>
-        <article class="metric"><span>Missing cells</span><strong>28</strong><small>before imputation</small></article>
-      </div>
-      <div class="grid two">
-        <article class="panel image-panel">
-          <div class="panel-heading"><h3>EDA overview</h3><span>generated output</span></div>
-          <img src="../outputs/eda_overview.png" alt="Exploratory data analysis plots">
-        </article>
-        <article class="panel">
-          <div class="panel-heading"><h3>Data check</h3><span>seed 42</span></div>
-          <div class="fact"><b>25,902</b><span>exact duplicate rows found</span></div>
-          <div class="fact"><b>0 → 5,400</b><span>raw ADR range</span></div>
-          <div class="fact"><b>64 / 16 / 20</b><span>train / validation / locked test</span></div>
-          <p class="note">Duplicate rows are removed before modeling. Missing values, encoding, and scaling stay inside the fitted pipelines.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="regression" class="view">
-      <div class="section-title">
-        <div><p class="eyebrow">TASK A</p><h2>ADR Regression</h2></div>
-        <span class="pill">LINEAR REGRESSION</span>
-      </div>
-      <div class="metrics four">
-        <article class="metric accent-blue"><span>MAE</span><strong>16.00</strong><small>validation</small></article>
-        <article class="metric accent-blue"><span>MSE</span><strong>484.58</strong><small>validation</small></article>
-        <article class="metric accent-blue"><span>RMSE</span><strong>22.01</strong><small>validation</small></article>
-        <article class="metric accent-blue"><span>R²</span><strong>0.687</strong><small>validation</small></article>
-      </div>
-      <article class="panel split-card">
-        <div><p class="eyebrow">ROWS AFTER CLEANING</p><strong>52,320</strong></div>
-        <div><span>Train</span><b>33,484</b></div>
-        <div><span>Validation</span><b>8,372</b></div>
-        <div><span>Final test</span><b>10,464 🔒</b></div>
-      </article>
-      <article class="panel">
-        <h3>Prediction point</h3>
-        <p>The booking has just been created. The model only sees planned stay details, party size, arrival date, reservation choices, channel, segment, previous booking history, and requests.</p>
-      </article>
-    </section>
-
-    <section id="classification" class="view">
-      <div class="section-title">
-        <div><p class="eyebrow">TASK B</p><h2>Cancellation</h2></div>
-        <span class="pill">LOGISTIC REGRESSION</span>
-      </div>
-      <div class="metrics five">
-        <article class="metric accent-purple"><span>Accuracy</span><strong>76.6%</strong></article>
-        <article class="metric accent-purple"><span>Precision</span><strong>66.3%</strong></article>
-        <article class="metric accent-purple"><span>Recall</span><strong>45.8%</strong></article>
-        <article class="metric accent-purple"><span>F1</span><strong>54.2%</strong></article>
-        <article class="metric accent-purple"><span>ROC-AUC</span><strong>0.809</strong></article>
-      </div>
-      <div class="grid two">
-        <article class="panel">
-          <div class="panel-heading"><h3>Confusion matrix</h3><span>validation</span></div>
-          <div class="matrix">
-            <span></span><b>Pred. kept</b><b>Pred. canceled</b>
-            <b>Actual kept</b><strong>5,328</strong><strong>596</strong>
-            <b>Actual canceled</b><strong>1,389</strong><strong>1,174</strong>
+    <main class="frame">
+      <section id="overview" class="view active">
+        <div class="hero grid-cell nodes">
+          <p class="kicker">CSE382 / END-TO-END MACHINE LEARNING</p>
+          <h1>Hotel booking intelligence,<br><em>built for the full pipeline.</em></h1>
+          <p class="hero-copy">One verified dataset. Three machine-learning tasks. A locked final test set and a workflow we can actually explain.</p>
+          <div class="hero-actions">
+            <button class="primary-action" data-view-link="regression">Explore the models <span>→</span></button>
+            <span class="status-line"><i></i> all milestone 1 checks passed</span>
           </div>
-        </article>
-        <article class="panel">
-          <h3>Booking-time prediction</h3>
-          <p>Reservation status, status date, assigned room, booking changes, and waiting-list days are removed because they happen later or expose the answer.</p>
-          <div class="lock-line">10,609 final-test rows remain locked</div>
-        </article>
-      </div>
-    </section>
+        </div>
 
-    <section id="clustering" class="view">
-      <div class="section-title">
-        <div><p class="eyebrow">TASK C</p><h2>Booking Segments</h2></div>
-        <span class="pill">K-MEANS BASELINE</span>
-      </div>
-      <div class="metrics four">
-        <article class="metric accent-green"><span>Clusters</span><strong>8</strong><small>baseline k</small></article>
-        <article class="metric accent-green"><span>Silhouette</span><strong>0.115</strong><small>higher is better</small></article>
-        <article class="metric accent-green"><span>Davies–Bouldin</span><strong>1.996</strong><small>lower is better</small></article>
-        <article class="metric accent-green"><span>Rows clustered</span><strong>53,043</strong><small>clean records</small></article>
-      </div>
-      <div class="grid two">
-        <article class="panel image-panel">
-          <div class="panel-heading"><h3>PCA projection</h3><span>10k sample</span></div>
-          <img src="../outputs/clustering_pca.png" alt="PCA projection of K-Means clusters">
-        </article>
-        <article class="panel">
-          <h3>What the score says</h3>
-          <p>The baseline separation is weak, which is useful evidence instead of something to hide. M2 will tune k and compare hierarchical clustering, DBSCAN, and GMM.</p>
-          <div class="bars" aria-label="Clustering metric comparison">
-            <label>Silhouette <span>0.115</span></label><i style="--width: 23%"></i>
-            <label>Outcome used for fitting <span>No</span></label><i class="safe" style="--width: 100%"></i>
+        <div class="stat-strip nodes">
+          <div><span>ROWS</span><strong>79,330</strong><small>City Hotel bookings</small></div>
+          <div><span>VARIABLES</span><strong>31</strong><small>original source labels</small></div>
+          <div><span>TASKS</span><strong>03</strong><small>regression / class / cluster</small></div>
+          <div><span>FINAL TEST</span><strong class="amber">LOCKED</strong><small>until model selection</small></div>
+        </div>
+
+        <div class="stage grid-cell nodes">
+          <div class="section-copy">
+            <span class="section-index">01</span>
+            <h2>Everything in one<br>clean workspace.</h2>
+            <p>The dataset audit, split strategy, baseline results, and leakage decisions stay visible instead of being buried across separate scripts.</p>
           </div>
-        </article>
-      </div>
-    </section>
 
-    <section id="audit" class="view">
-      <div class="section-title">
-        <div><p class="eyebrow">EXPERIMENTAL INTEGRITY</p><h2>Leakage Audit</h2></div>
-        <span class="pill">TRAIN-ONLY PREPROCESSING</span>
-      </div>
-      <div class="grid three">
-        <article class="panel checklist"><h3>Regression</h3><p>✓ No cancellation outcome</p><p>✓ No final reservation status</p><p>✓ Fixed ADR validity rule</p><p>✓ Training-only fitted steps</p></article>
-        <article class="panel checklist"><h3>Classification</h3><p>✓ No status or status date</p><p>✓ No assigned room</p><p>✓ No later booking changes</p><p>✓ Encoder never sees held-out rows</p></article>
-        <article class="panel checklist"><h3>Clustering</h3><p>✓ No outcome during fitting</p><p>✓ No post-booking fields</p><p>✓ Outcome is post-hoc only</p><p>✓ Scaled distance features</p></article>
-      </div>
-      <div class="final-lock">Final supervised test results stay hidden until model selection is complete in M2.</div>
-    </section>
+          <div class="editor-window">
+            <div class="editor-titlebar">
+              <div class="editor-brand"><span class="mini-mark"></span> city-ml</div>
+              <div class="editor-command">Search results <kbd>Ctrl K</kbd></div>
+              <div class="window-tools">— □ ×</div>
+            </div>
+            <div class="editor-tabs">
+              <span class="active">milestone_1.md</span>
+              <span>results.json</span>
+              <span>leakage_audit.py</span>
+            </div>
+            <div class="editor-body">
+              <aside class="file-tree">
+                <p>PROJECT</p>
+                <span>⌄ data</span>
+                <span class="file">H2.csv</span>
+                <span>⌄ src</span>
+                <span class="file blue">regression.py</span>
+                <span class="file purple">classification.py</span>
+                <span class="file green">clustering.py</span>
+                <span>⌄ outputs</span>
+                <span class="file">metrics.json</span>
+                <span class="file">plots/</span>
+              </aside>
 
-    <footer>made by sai :)</footer>
-  </main>
+              <div class="editor-main">
+                <div class="line"><b>01</b><code><span class="pink">project</span> = <span class="yellow">"City Hotel ML"</span></code></div>
+                <div class="line"><b>02</b><code><span class="pink">dataset</span> = <span class="yellow">"H2.csv"</span></code></div>
+                <div class="line"><b>03</b><code><span class="pink">random_seed</span> = <span class="cyan">42</span></code></div>
+                <div class="line"><b>04</b><code></code></div>
+                <div class="line"><b>05</b><code><span class="comment"># validation results</span></code></div>
+                <div class="line"><b>06</b><code>regression.r2 = <span class="green-text">0.6867</span></code></div>
+                <div class="line"><b>07</b><code>classification.auc = <span class="green-text">0.8089</span></code></div>
+                <div class="line"><b>08</b><code>clustering.silhouette = <span class="green-text">0.1153</span></code></div>
+                <div class="line"><b>09</b><code></code></div>
+                <div class="line"><b>10</b><code>final_test = <span class="amber-text">"LOCKED"</span></code></div>
+              </div>
+
+              <aside class="inspector">
+                <p>RUN SUMMARY</p>
+                <dl><dt>Schema</dt><dd>passed</dd><dt>EDA</dt><dd>passed</dd><dt>Baselines</dt><dd>3 / 3</dd><dt>Leakage</dt><dd>checked</dd></dl>
+                <div class="tiny-chart"><i style="--h:34%"></i><i style="--h:48%"></i><i style="--h:42%"></i><i style="--h:67%"></i><i style="--h:58%"></i><i style="--h:82%"></i><i style="--h:75%"></i><i style="--h:91%"></i></div>
+              </aside>
+            </div>
+            <div class="editor-status"><span>● M1 ready</span><span>Python 3.11+ &nbsp; UTF-8 &nbsp; seed: 42</span></div>
+          </div>
+        </div>
+
+        <div class="trust-line nodes">
+          <p>THE PIPELINE</p>
+          <span>VERIFY</span><span>CLEAN</span><span>SPLIT</span><span>FIT</span><span>VALIDATE</span><span>REPORT</span>
+        </div>
+      </section>
+
+      <section id="regression" class="view">
+        <div class="view-intro grid-cell nodes">
+          <p class="kicker">TASK A / REGRESSION</p>
+          <h1>Predicting the rate,<br><em>without seeing the future.</em></h1>
+          <p>Linear Regression is the first benchmark for ADR. Every metric below comes from validation data—not the locked final test.</p>
+        </div>
+        <div class="result-grid nodes">
+          <article><span>MAE</span><strong>16.00</strong><small>average absolute error</small></article>
+          <article><span>MSE</span><strong>484.58</strong><small>squared error</small></article>
+          <article><span>RMSE</span><strong>22.01</strong><small>same unit as ADR</small></article>
+          <article class="featured"><span>R²</span><strong>0.6867</strong><small>validation score</small></article>
+        </div>
+        <div class="stage split-stage grid-cell nodes">
+          <div class="section-copy"><span class="section-index">A</span><h2>A split we can defend.</h2><p>Data-dependent preprocessing is fitted on training rows only. Validation selects the model. The final test waits for M2.</p></div>
+          <div class="terminal-panel">
+            <div class="terminal-head"><span>adr_baseline — split</span><span>+</span></div>
+            <pre><span class="muted">$</span> python main.py train --task regression
+
+rows_after_cleaning  <b>52,320</b>
+train                <b>33,484</b>  <i>64%</i>
+validation            <b>8,372</b>  <i>16%</i>
+final_test            <b>10,464</b>  <mark>LOCKED</mark>
+
+pipeline             <span class="ok">✓ fitted on train only</span>
+result               <span class="ok">✓ outputs saved</span></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="classification" class="view">
+        <div class="view-intro grid-cell nodes">
+          <p class="kicker">TASK B / CLASSIFICATION</p>
+          <h1>Will the booking stay,<br><em>or disappear?</em></h1>
+          <p>The baseline predicts cancellation at booking creation. Status fields and later booking events never enter the model.</p>
+        </div>
+        <div class="result-grid five nodes">
+          <article><span>ACCURACY</span><strong>76.6%</strong></article>
+          <article><span>PRECISION</span><strong>66.3%</strong></article>
+          <article><span>RECALL</span><strong>45.8%</strong></article>
+          <article><span>F1</span><strong>54.2%</strong></article>
+          <article class="featured"><span>ROC-AUC</span><strong>0.809</strong></article>
+        </div>
+        <div class="stage grid-cell nodes">
+          <div class="section-copy"><span class="section-index">B</span><h2>The confusion matrix.</h2><p>The model is better at finding kept bookings than canceled ones. That is useful evidence for threshold and model work in M2.</p></div>
+          <div class="matrix-window">
+            <div class="window-label">validation / 8,487 rows</div>
+            <div class="matrix-grid"><span></span><b>PRED. KEPT</b><b>PRED. CANCELED</b><b>ACTUAL KEPT</b><strong>5,328</strong><strong>596</strong><b>ACTUAL CANCELED</b><strong>1,389</strong><strong class="focus">1,174</strong></div>
+            <div class="locked-row"><span>final test</span><b>10,609 rows</b><mark>LOCKED</mark></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="clustering" class="view">
+        <div class="view-intro grid-cell nodes">
+          <p class="kicker">TASK C / UNSUPERVISED</p>
+          <h1>Patterns first.<br><em>Labels never.</em></h1>
+          <p>K-Means groups bookings from booking-time attributes. Cancellation is attached afterward only to interpret what the clusters mean.</p>
+        </div>
+        <div class="result-grid nodes">
+          <article><span>BASELINE K</span><strong>08</strong><small>default comparison</small></article>
+          <article><span>ROWS</span><strong>53,043</strong><small>clean records</small></article>
+          <article><span>SILHOUETTE</span><strong>0.115</strong><small>higher is better</small></article>
+          <article class="featured"><span>DAVIES–BOULDIN</span><strong>1.996</strong><small>lower is better</small></article>
+        </div>
+        <div class="stage grid-cell nodes">
+          <div class="section-copy"><span class="section-index">C</span><h2>Weak separation is still a result.</h2><p>The baseline does not hide the low silhouette. It gives M2 a clear reason to tune k and compare GMM, DBSCAN, and hierarchical clustering.</p></div>
+          <div class="cluster-console">
+            <div class="terminal-head"><span>cluster diagnostics</span><span>k = 8</span></div>
+            <div class="diagnostic"><span>Silhouette</span><i><b style="--w:23%"></b></i><em>0.115</em></div>
+            <div class="diagnostic"><span>DB quality</span><i><b class="purple-bar" style="--w:61%"></b></i><em>1.996</em></div>
+            <div class="diagnostic"><span>Outcome leakage</span><i><b class="green-bar" style="--w:100%"></b></i><em>none</em></div>
+            <p class="console-note">next: k sweep → agglomerative → DBSCAN / GMM</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="audit" class="view">
+        <div class="view-intro grid-cell nodes">
+          <p class="kicker">EXPERIMENTAL INTEGRITY</p>
+          <h1>Leakage audit,<br><em>not an afterthought.</em></h1>
+          <p>Every task has a stated prediction point and a reason for what is included, excluded, fitted, and locked.</p>
+        </div>
+        <div class="audit-grid nodes">
+          <article><span>01 / REGRESSION</span><h3>ADR stays the target.</h3><p>Cancellation, final status, assigned room, booking changes, and waiting-list days are excluded.</p><footer>train-only preprocessing <b>✓</b></footer></article>
+          <article><span>02 / CLASSIFICATION</span><h3>No answer in the inputs.</h3><p>Status and status date are removed. The one-hot encoder never sees held-out categories during fitting.</p><footer>booking-time features <b>✓</b></footer></article>
+          <article><span>03 / CLUSTERING</span><h3>Outcome comes afterward.</h3><p>Clusters are created without cancellation labels. Outcome rates are post-hoc interpretation only.</p><footer>unsupervised fitting <b>✓</b></footer></article>
+        </div>
+        <div class="lock-banner nodes"><span>FINAL TEST POLICY</span><strong>One evaluation after model selection.</strong><mark>LOCKED UNTIL M2</mark></div>
+      </section>
+    </main>
+
+    <footer class="site-footer frame nodes"><span>City Hotel ML / CSE382</span><span>made by sai :)</span><span>seed 42 · H2 only</span></footer>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>

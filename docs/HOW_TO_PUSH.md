@@ -1,19 +1,19 @@
 # how to push this without messing up each other's branches
 
-nothing from this folder was pushed. the fixed version is only on the local branch `m1-integration-local`.
+the corrected task branches were pushed by `0saiog` with review/fix commit messages. the combined tested version is on `m1-integration`; it still needs team review before merging to `main`.
 
 ## easiest way for M1
 
 this is the safest option because the corrected files share the same loader, preprocessing and cli, so splitting the fixes again will just bring the merge conflicts back.
 
-pick one teammate to run:
+to review the combined branch locally, run:
 
 ```powershell
-git switch m1-integration-local
+git fetch origin
+git switch m1-integration
 git status
 git log --oneline --decorate -10
-git push -u origin m1-integration-local
-gh pr create --base main --head m1-integration-local --title "Integrate Milestone 1 baselines" --body "Merges regression, classification and clustering work and fixes the shared M1 pipeline."
+uv run python main.py all
 ```
 
 then everyone reviews the PR and the repo owner merges it into `main` on github. do not use force push.

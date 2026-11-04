@@ -17,4 +17,4 @@ the main problems were:
 
 now everything uses the same `main.py`, same `data/H2.csv`, same lowercase `src` folders and same `outputs` folder. paths are relative so it should run on any pc. the commands are in the readme.
 
-before anyone pushes, please check the report contribution list and add student IDs. the exact commands are in `docs/HOW_TO_PUSH.md`. easiest way is one integration PR because all the old branch commits and names still stay in the history. after that each person goes back to their own task branch, merges the new main, and only pushes their own files. nobody needs to force push anything.
+before anyone merges the integration PR, please check the report contribution list and add student IDs. the exact review commands are in `docs/HOW_TO_PUSH.md`. all the old branch commits and names still stay in the integration history. after that each person goes back to their own task branch, merges the new main, and only pushes their own files. nobody needs to force push anything.

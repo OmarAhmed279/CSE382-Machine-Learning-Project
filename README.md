@@ -10,7 +10,7 @@ Submitted online commit SHA: **fill this after the integration PR is merged and 
 
 Abderrahman Khaled Ahmed Mohamed Sobhy: 24P0475  
 Youssef Mohamed Wafaey Abouelseoud Hafez: 24P0177  
-SAIFELDIN AHMED MOHAMMED MOHAMMED SALEM: 24P0153  
+Saifeldin Ahmed Mohammed Mohammed Salem: 24P0153  
 Omar Abobakr Ebrahim Mohamed Mahmoud: 22P0054
 
 ## Prediction and analysis points

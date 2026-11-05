@@ -7,12 +7,11 @@ GitHub repository: https://github.com/OmarAhmed279/CSE382-Machine-Learning-Proje
 Submitted online commit SHA: **fill this after the integration PR is merged and before making the submission ZIP**.
 
 ## Team members
-
-Omar Ahmed Hussien Ahmed Hussien: 24P0081
-Abderrahman Khaled Ahmed Mohamed Sobhy: 24P0475  
-Youssef Mohamed Wafaey Abouelseoud Hafez: 24P0177  
-Saifeldin Ahmed Mohammed Mohammed Salem: 24P0153  
-Omar Abobakr Ebrahim Mohamed Mahmoud: 22P0054
+- Omar Ahmed Hussien Ahmed Hussien: 24P0081
+- Abderrahman Khaled Ahmed Mohamed Sobhy: 24P0475  
+- Youssef Mohamed Wafaey Abouelseoud Hafez: 24P0177  
+- Saifeldin Ahmed Mohammed Mohammed Salem: 24P0153  
+- Omar Abobakr Ebrahim Mohamed Mahmoud: 22P0054
 
 ## Prediction and analysis points
 

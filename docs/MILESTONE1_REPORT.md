@@ -79,11 +79,11 @@ The outcome and later lifecycle fields are not used to fit or select clusters. `
 
 ## 8. Team members
 
-Omar Ahmed Hussien Ahmed Hussien: 24P0081
-Abderrahman Khaled Ahmed Mohamed Sobhy: 24P0475  
-Youssef Mohamed Wafaey Abouelseoud Hafez: 24P0177  
-Saifeldin Ahmed Mohammed Mohammed Salem: 24P0153  
-Omar Abobakr Ebrahim Mohamed Mahmoud: 22P0054
+- Omar Ahmed Hussien Ahmed Hussien: 24P0081
+- Abderrahman Khaled Ahmed Mohamed Sobhy: 24P0475  
+- Youssef Mohamed Wafaey Abouelseoud Hafez: 24P0177  
+- Saifeldin Ahmed Mohammed Mohammed Salem: 24P0153  
+- Omar Abobakr Ebrahim Mohamed Mahmoud: 22P0054
 
 ## 9. Milestone 2 plan
 

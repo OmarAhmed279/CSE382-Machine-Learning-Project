@@ -77,16 +77,12 @@ The outcome and later lifecycle fields are not used to fit or select clusters. `
 - Cancellation rate is used only after clusters exist, for interpretation.
 - Scaling and one-hot encoding are required so large numeric scales and category codes do not dominate Euclidean distance.
 
-## 8. Team and contributions visible in Git history
+## 8. Team members
 
-| Student ID | Team member | GitHub | Milestone 1 contribution |
-|---|---|---|---|
-| 24P0475 | Abderrahman Khaled Ahmed Mohamed Sobhy | `abderrahmankhaled` | Classification EDA, feature decisions, preprocessing work, and the initial Logistic Regression baseline. |
-| 24P0177 | Youssef Mohamed Wafaey Abouelseoud Hafez | `Wafaeyy` | Initial clustering preprocessing and exploratory analysis. |
-| 24P0153 | SAIFELDIN AHMED MOHAMMED MOHAMMED SALEM | `0saiog` | K-Means implementation/evaluation, leakage review, fixes across task branches, final integration, reproducibility checks, and the HTML/CSS/JavaScript dashboard. |
-| 22P0054 | Omar Abobakr Ebrahim Mohamed Mahmoud | Account to be confirmed | Joined the team shortly before the Milestone 1 deadline; no implementation commit is currently recorded. |
-
-The table intentionally reports the current Git history without assigning work to a member who did not perform it. Omar should add his GitHub account and make any subsequent contribution through his own account so it is identifiable.
+Abderrahman Khaled Ahmed Mohamed Sobhy: 24P0475  
+Youssef Mohamed Wafaey Abouelseoud Hafez: 24P0177  
+SAIFELDIN AHMED MOHAMMED MOHAMMED SALEM: 24P0153  
+Omar Abobakr Ebrahim Mohamed Mahmoud: 22P0054
 
 ## 9. Milestone 2 plan
 

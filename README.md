@@ -4,7 +4,7 @@ Milestone 1 implementation for the City Hotel (`H2.csv`) dataset. The project co
 
 GitHub repository: https://github.com/OmarAhmed279/CSE382-Machine-Learning-Project
 
-Submitted online commit SHA: **fill this after the integration PR is merged and before making the submission ZIP**.
+Submitted online commit SHA: **88dd2e1**.
 
 ## Team members
 - Omar Ahmed Hussien Ahmed Hussien: 24P0081

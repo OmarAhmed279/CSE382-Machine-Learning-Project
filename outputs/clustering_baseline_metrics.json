@@ -1,0 +1,28 @@
+{
+  "task": "clustering",
+  "algorithm": "KMeans baseline",
+  "configuration": {
+    "n_clusters": 8,
+    "random_state": 42
+  },
+  "rows": 53043,
+  "transformed_features": 41,
+  "silhouette_sample_size": 5000,
+  "silhouette": 0.11533943357738545,
+  "davies_bouldin": 1.995710804561088,
+  "inertia": 264135.3096942431,
+  "features": [
+    "TotalNights",
+    "Adults",
+    "HasKids",
+    "LeadTimeLog",
+    "ADR",
+    "TotalOfSpecialRequests",
+    "ArrivalDateMonth",
+    "Meal",
+    "MarketSegment",
+    "CustomerType",
+    "ReservedRoomType"
+  ],
+  "outcome_used_for_fitting": false
+}

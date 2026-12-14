@@ -17,11 +17,8 @@ class DataSplits:
     y_val: pd.Series
     y_test: pd.Series
 
-def get_split_dir(task: str) -> Path:
-    return PROJECT_ROOT / "data" / "processed" / "splits" / task
-
 def save_splits(splits: DataSplits, task: str) -> Path:
-    split_dir = get_split_dir(task)
+    split_dir = PROJECT_ROOT / "data" / "processed" / "splits" / task
     split_dir.mkdir(parents=True, exist_ok=True)
 
     splits.X_train.to_parquet(split_dir / "X_train.parquet")

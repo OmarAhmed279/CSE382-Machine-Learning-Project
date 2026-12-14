@@ -14,7 +14,7 @@ class ModelSpecification:
     name: str
     task: TaskType
     estimator_fn: Callable[[], BaseEstimator]
-    param_grid: dict[str, list[Any]]
+    param_grid: dict[str, Any]
 
     def build(self) -> BaseEstimator:
         return self.estimator_fn()

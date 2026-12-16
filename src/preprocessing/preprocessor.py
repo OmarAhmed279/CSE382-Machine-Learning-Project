@@ -10,7 +10,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
-def clean_common(dataset: pd.DataFrame) -> pd.DataFrame:
+def clean_common(dataset: pd.DataFrame, drop_duplicates: bool=True ) -> pd.DataFrame:
     """Apply row-local cleaning only; no learned statistics are used here."""
     cleaned = dataset.copy()
     object_columns = cleaned.select_dtypes(include=["object", "string"]).columns
@@ -18,7 +18,8 @@ def clean_common(dataset: pd.DataFrame) -> pd.DataFrame:
         values = cleaned[column].astype("string").str.strip()
         values = values.replace({"NULL": pd.NA, "nan": pd.NA})
         cleaned[column] = values.astype(object).where(values.notna(), np.nan)
-    cleaned = cleaned.drop_duplicates().reset_index(drop=True)
+    if drop_duplicates:
+        cleaned = cleaned.drop_duplicates().reset_index(drop=True)
     guests = cleaned[["Adults", "Children", "Babies"]].fillna(0).sum(axis=1)
     nights = cleaned["StaysInWeekendNights"] + cleaned["StaysInWeekNights"]
     return cleaned.loc[(guests > 0) & (nights > 0)].reset_index(drop=True)

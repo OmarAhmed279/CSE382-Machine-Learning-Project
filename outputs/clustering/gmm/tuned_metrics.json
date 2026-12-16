@@ -23,6 +23,9 @@
   "sample_size": 20000,
   "transformed_features": 41,
   "n_clusters": 2,
+  "min_cluster_size": 5856,
+  "min_cluster_fraction": 0.2928,
+  "min_cluster_fraction_constraint": 0.05,
   "silhouette": 0.13850610288835175,
   "davies_bouldin": 2.7880009694111276,
   "inertia": null,
@@ -48,9 +51,14 @@
       "n_components": 2,
       "covariance_type": "tied"
     },
+    "n_clusters": 2,
     "silhouette": 0.13850610288835175,
     "davies_bouldin": 2.7880009694111276,
-    "n_clusters": 2
+    "min_cluster_size": 5856,
+    "min_cluster_fraction": 0.2928,
+    "valid": true,
+    "bic": -1396855.9731915267,
+    "aic": -1404316.865441121
   },
   "artifact_path": "artifacts/clustering/gmm/tuned.joblib.gz"
 }

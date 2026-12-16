@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import loguniform, randint, uniform
 from sklearn.base import BaseEstimator
+from sklearn.decomposition import PCA
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import SGDRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
@@ -41,6 +42,7 @@ REGRESSION_MODELS: dict[str, ModelSpecification] = {
             "model__learning_rate": ["constant", "invscaling", "adaptive"],
             "model__eta0": loguniform(1e-4, 1e-1),
             "model__power_t": uniform(0.1, 0.5),
+            "pca__n_components": [None, 0.85, 0.90, 0.95, 0.99],
         },
     ),
     "hist_gradient_boosting": ModelSpecification(
@@ -54,18 +56,21 @@ REGRESSION_MODELS: dict[str, ModelSpecification] = {
             "model__min_samples_leaf": randint(10, 80),
             "model__l2_regularization": loguniform(1e-4, 10.0),
             "model__max_bins": [128, 255],
+            "pca__n_components": [None, 0.85, 0.90, 0.95, 0.99],
         },
     ),
     "random_forest": ModelSpecification(
         "random_forest",
         TaskType.REGRESSION,
-        lambda: RandomForestRegressor(random_state=RANDOM_STATE, n_jobs=-1),
+        lambda: RandomForestRegressor(random_state=RANDOM_STATE, n_jobs=1),
         {
-            "model__n_estimators": randint(100, 350),
-            "model__max_depth": [12, 20, 30, None],
-            "model__min_samples_split": randint(2, 15),
-            "model__min_samples_leaf": randint(1, 10),
-            "model__max_features": ["sqrt", "log2", 0.5, 0.8],
+            "model__n_estimators": randint(100, 200),
+            "model__max_depth": [10, 15, 20],
+            "model__min_samples_split": randint(5, 20),
+            "model__min_samples_leaf": randint(4, 20),
+            "model__max_features": ["sqrt", 0.3, 0.5],
+            "model__max_samples": [0.6, 0.8, None],
+            "pca__n_components": [None, 0.85, 0.90, 0.95, 0.99],
         },
     ),
 }
@@ -84,16 +89,22 @@ def load_regression_splits():
     return splits, features
 
 
-def build_pipeline(estimator: BaseEstimator) -> Pipeline:
-    return Pipeline(
-        [
-            (
-                "preprocessor",
-                build_supervised_preprocessor(REGRESSION_NUMERIC, REGRESSION_CATEGORICAL),
-            ),
-            ("model", estimator),
-        ]
-    )
+def build_pipeline(estimator: BaseEstimator, n_components: int | float | None = 0.95) -> Pipeline:
+    if n_components is not None:
+        return Pipeline(
+            [
+                ("preprocessor", build_supervised_preprocessor(REGRESSION_NUMERIC, REGRESSION_CATEGORICAL),),
+                ("pca", PCA(n_components=n_components, random_state=RANDOM_STATE)),
+                ("model", estimator),
+            ]
+        )
+    else:
+        return Pipeline(
+            [
+                ("preprocessor", build_supervised_preprocessor(REGRESSION_NUMERIC, REGRESSION_CATEGORICAL),),
+                ("model", estimator),
+            ]
+        )
 
 
 def get_artifact_path(model_name: str, variant: str = "baseline") -> Path:

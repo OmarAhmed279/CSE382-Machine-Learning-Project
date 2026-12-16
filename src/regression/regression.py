@@ -1,4 +1,4 @@
-"""Milestone 1 ADR regression baseline."""
+"""ADR regression: baselines, tuning, evaluation, and inference."""
 
 from __future__ import annotations
 
@@ -8,26 +8,24 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-from scipy.stats import uniform, randint
-from scipy.stats import loguniform
+from scipy.stats import loguniform, randint, uniform
 from sklearn.base import BaseEstimator
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import SGDRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
+from sklearn.model_selection import RandomizedSearchCV
 from sklearn.pipeline import Pipeline
 
-from models.base import ModelSpecification, TaskType
+from src.config import RANDOM_STATE
 from src.data.loader import PROJECT_ROOT, load_h2
-from src.data.splitter import split_supervised
+from src.data.splitter import save_splits, split_supervised
 from src.features.features import REGRESSION_CATEGORICAL, REGRESSION_NUMERIC
+from src.models.base import ModelSpecification, TaskType
 from src.preprocessing.preprocessor import (
     build_supervised_preprocessor,
     clean_common,
     clean_regression_target,
 )
-
-RANDOM_STATE = 42
 
 REGRESSION_MODELS: dict[str, ModelSpecification] = {
     "linear_regression": ModelSpecification(
@@ -36,15 +34,16 @@ REGRESSION_MODELS: dict[str, ModelSpecification] = {
         SGDRegressor,
         {
             "model__loss": ["squared_error", "huber", "epsilon_insensitive"],
-            "model__epsilon": loguniform(0.1, 10.0),  # Used when loss is huber or epsilon_insensitive
+            "model__epsilon": loguniform(0.1, 10.0),
             "model__penalty": [None, "l2", "l1", "elasticnet"],
             "model__alpha": loguniform(1e-5, 1e-1),
-            "model__l1_ratio": uniform(0.0, 1.0),  # Used when penalty is elasticnet
+            "model__l1_ratio": uniform(0.0, 1.0),
             "model__learning_rate": ["constant", "invscaling", "adaptive"],
             "model__eta0": loguniform(1e-4, 1e-1),
-            "model__power_t": uniform(0.1, 0.5),  # Samples in [0.1, 0.6]; used when learning_rate='invscaling'
-        }
-    ),"hist_gradient_boosting": ModelSpecification(
+            "model__power_t": uniform(0.1, 0.5),
+        },
+    ),
+    "hist_gradient_boosting": ModelSpecification(
         "hist_gradient_boosting",
         TaskType.REGRESSION,
         lambda: HistGradientBoostingRegressor(random_state=RANDOM_STATE),
@@ -71,49 +70,61 @@ REGRESSION_MODELS: dict[str, ModelSpecification] = {
     ),
 }
 
+
 def available_models() -> list[str]:
     return list(REGRESSION_MODELS.keys())
+
 
 def load_regression_splits():
     dataset = clean_regression_target(clean_common(load_h2()))
     features = REGRESSION_NUMERIC + REGRESSION_CATEGORICAL
     X, y = dataset[features], dataset["ADR"]
-    datasplit = split_supervised(
-        X, y, stratify=False
-    )
-    return datasplit, features
+    splits = split_supervised(X, y, stratify=False)
+    save_splits(splits, "regression")
+    return splits, features
+
 
 def build_pipeline(estimator: BaseEstimator) -> Pipeline:
     return Pipeline(
         [
-            ("preprocessor", build_supervised_preprocessor(REGRESSION_NUMERIC, REGRESSION_CATEGORICAL)),
+            (
+                "preprocessor",
+                build_supervised_preprocessor(REGRESSION_NUMERIC, REGRESSION_CATEGORICAL),
+            ),
             ("model", estimator),
         ]
     )
+
 
 def get_artifact_path(model_name: str, variant: str = "baseline") -> Path:
     root = PROJECT_ROOT / "artifacts" / "regression" / model_name
     return root / f"{variant}.joblib.gz"
 
-def save_artifact(model: Pipeline, path: Path):
+
+def save_artifact(model: Pipeline, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, path)
+
 
 def get_metrics_path(model_name: str, variant: str = "baseline", mode: str = "training") -> Path:
     root = PROJECT_ROOT / "outputs" / "regression" / model_name
     return root / f"{variant}_{mode}_metrics.json"
 
+
 def compute_metrics(y_true, y_pred) -> dict[str, float]:
+    mse = float(mean_squared_error(y_true, y_pred))
     return {
         "MAE": float(mean_absolute_error(y_true, y_pred)),
-        "MSE": float(mean_squared_error(y_true, y_pred)),
-        "RMSE": float(np.sqrt(mean_squared_error(y_true, y_pred))),
+        "MSE": mse,
+        "RMSE": float(np.sqrt(mse)),
         "R2": float(r2_score(y_true, y_pred)),
     }
 
-def save_metrics(metrics: dict, path: Path):
+
+def save_metrics(metrics: dict, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(metrics, indent=2), encoding="utf-8", newline="\n")
+
 
 def resolve_model_names(model: str) -> list[str]:
     if model == "all":
@@ -122,45 +133,47 @@ def resolve_model_names(model: str) -> list[str]:
         raise ValueError(f"Unknown regression model: {model}")
     return [model]
 
-def run_linear_regression_no_opt(output_dir: str | Path | None = None) -> dict:
-    output_path = Path(output_dir) if output_dir else PROJECT_ROOT / "outputs" / "regression_output" / "linear_regression" / "no_optimization"
-    output_path.mkdir(parents=True, exist_ok=True)
 
-
-def train_regression(model: str):
-    datasplit, features = load_regression_splits()
+def train_regression(model: str = "all") -> list[dict]:
+    splits, features = load_regression_splits()
     results = []
 
-    for model_name in resolve_model_names(model): #looks for model, if found train it, if model == all, train all of them
+    for model_name in resolve_model_names(model):
         spec = REGRESSION_MODELS[model_name]
         pipeline = build_pipeline(spec.build())
-        pipeline.fit(datasplit.X_train, datasplit.y_train)
+        pipeline.fit(splits.X_train, splits.y_train)
 
         artifact_path = get_artifact_path(model_name, "baseline")
         save_artifact(pipeline, artifact_path)
 
-        val_preds = pipeline.predict(datasplit.X_val)
+        val_preds = pipeline.predict(splits.X_val)
         metrics = {
             "task": "regression",
             "mode": "train",
             "model": model_name,
             "variant": "baseline",
-            "random_state": 42, #remember to make a file wide constant RANDOM_STATE instead of hardcoding it
-            "split_rows": {"train": len(datasplit.X_train), "validation": len(datasplit.X_val), "test": len(datasplit.X_test)},
-            **compute_metrics(datasplit.y_val, val_preds),
+            "random_state": RANDOM_STATE,
+            "split_rows": {
+                "train": len(splits.X_train),
+                "validation": len(splits.X_val),
+                "test": len(splits.X_test),
+            },
+            **compute_metrics(splits.y_val, val_preds),
             "features": features,
             "artifact_path": artifact_path.relative_to(PROJECT_ROOT).as_posix(),
         }
 
         metrics_path = get_metrics_path(model_name)
         save_metrics(metrics, metrics_path)
-        #add print here or in main.py?
+        print(json.dumps(metrics, indent=2))
+        print(f"Saved {metrics_path}")
         results.append(metrics)
 
     return results
 
-def tune_regression(model: str, cv: int = 5, num_iter: int = 30) -> list[dict]:
-    datasplit, features = load_regression_splits()
+
+def tune_regression(model: str = "all", cv: int = 5, n_iter: int = 30) -> list[dict]:
+    splits, features = load_regression_splits()
     results = []
 
     for model_name in resolve_model_names(model):
@@ -168,73 +181,87 @@ def tune_regression(model: str, cv: int = 5, num_iter: int = 30) -> list[dict]:
         search = RandomizedSearchCV(
             estimator=build_pipeline(spec.build()),
             param_distributions=spec.param_grid,
-            n_iter=num_iter, #make this a variable you can control
+            n_iter=n_iter,
             scoring="neg_mean_squared_error",
             cv=cv,
             n_jobs=-1,
             refit=True,
+            random_state=RANDOM_STATE,
         )
-        search.fit(datasplit.X_train, datasplit.y_train)
+        search.fit(splits.X_train, splits.y_train)
         best_pipeline = search.best_estimator_
 
         artifact_path = get_artifact_path(model_name, "tuned")
         save_artifact(best_pipeline, artifact_path)
 
-        val_preds = best_pipeline.predict(datasplit.X_val)
+        val_preds = best_pipeline.predict(splits.X_val)
         metrics = {
             "task": "regression",
             "mode": "tune",
             "model": model_name,
             "variant": "tuned",
-            "random_state": 42,  # remember to make a file wide constant RANDOM_STATE instead of hardcoding it
-            "split_rows": {"train": len(datasplit.X_train), "validation": len(datasplit.X_val),
-                           "test": len(datasplit.X_test)},
-            **compute_metrics(datasplit.y_val, val_preds),
+            "random_state": RANDOM_STATE,
+            "split_rows": {
+                "train": len(splits.X_train),
+                "validation": len(splits.X_val),
+                "test": len(splits.X_test),
+            },
+            "cv_folds": cv,
+            "n_iter": n_iter,
+            "best_params": search.best_params_,
+            "best_cv_neg_mse": float(search.best_score_),
+            **compute_metrics(splits.y_val, val_preds),
             "features": features,
             "artifact_path": artifact_path.relative_to(PROJECT_ROOT).as_posix(),
         }
 
         metrics_path = get_metrics_path(model_name, variant="tuned", mode="tune")
         save_metrics(metrics, metrics_path)
+        print(json.dumps(metrics, indent=2))
+        print(f"Saved {metrics_path}")
         results.append(metrics)
 
     return results
 
-def evaluate_regression(model: str, variant: str = "tuned"):
-    datasplit, features = load_regression_splits()
+
+def evaluate_regression(model: str = "all", variant: str = "tuned") -> list[dict]:
+    splits, features = load_regression_splits()
     results = []
 
     for model_name in resolve_model_names(model):
         artifact_path = get_artifact_path(model_name, variant)
-        used_variant = variant
-
         if not artifact_path.exists():
             raise FileNotFoundError(f"{artifact_path} does not exist")
-            continue
 
         pipeline = joblib.load(artifact_path)
-        preds = pipeline.predict(datasplit.X_test)
+        preds = pipeline.predict(splits.X_test)
 
         metrics = {
             "task": "regression",
             "mode": "evaluate",
             "model": model_name,
-            "variant": used_variant,
-            "random_state": 42,  # remember to make a file wide constant RANDOM_STATE instead of hardcoding it
-            "split_rows": {"train": len(datasplit.X_train), "validation": len(datasplit.X_val),
-                           "test": len(datasplit.X_test)},
-            **compute_metrics(datasplit.y_test, preds),
+            "variant": variant,
+            "random_state": RANDOM_STATE,
+            "split_rows": {
+                "train": len(splits.X_train),
+                "validation": len(splits.X_val),
+                "test": len(splits.X_test),
+            },
+            **compute_metrics(splits.y_test, preds),
             "features": features,
             "artifact_path": artifact_path.relative_to(PROJECT_ROOT).as_posix(),
         }
 
-        metrics_path = get_metrics_path(model_name, variant=used_variant, mode="evaluate")
+        metrics_path = get_metrics_path(model_name, variant=variant, mode="evaluate")
         save_metrics(metrics, metrics_path)
+        print(json.dumps(metrics, indent=2))
+        print(f"Saved {metrics_path}")
         results.append(metrics)
 
     return results
 
-def predict_regression(input: pd.DataFrame, model: str, variant: str = "tuned"): #this is for prediction only, takes new input and predicts ADR, no Error calculation
+
+def predict_regression(input_data: pd.DataFrame, model: str = "linear_regression", variant: str = "tuned"):
     artifact_path = get_artifact_path(model, variant)
     if not artifact_path.exists() and variant == "tuned":
         artifact_path = get_artifact_path(model, "baseline")
@@ -244,7 +271,8 @@ def predict_regression(input: pd.DataFrame, model: str, variant: str = "tuned"):
 
     pipeline = joblib.load(artifact_path)
     features = REGRESSION_NUMERIC + REGRESSION_CATEGORICAL
-    return pipeline.predict(input[features])
+    return pipeline.predict(input_data[features])
+
 
 if __name__ == "__main__":
     tune_regression("all")

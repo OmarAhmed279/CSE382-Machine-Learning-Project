@@ -1,0 +1,41 @@
+{
+  "task": "regression",
+  "mode": "train",
+  "model": "linear_regression",
+  "variant": "baseline",
+  "random_state": 42,
+  "split_rows": {
+    "train": 33484,
+    "validation": 8372,
+    "test": 10464
+  },
+  "MAE": 16.044786313014303,
+  "MSE": 485.44859158490954,
+  "RMSE": 22.03289793887562,
+  "R2": 0.6861153950621672,
+  "features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateWeekNumber",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "StaysInWeekNights",
+    "Adults",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "RequiredCarParkingSpaces",
+    "TotalOfSpecialRequests",
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "DepositType",
+    "CustomerType"
+  ],
+  "artifact_path": "artifacts/regression/linear_regression/baseline.joblib.gz"
+}

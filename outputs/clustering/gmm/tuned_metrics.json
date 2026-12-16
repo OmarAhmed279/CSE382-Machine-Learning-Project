@@ -1,0 +1,56 @@
+{
+  "task": "clustering",
+  "algorithm": "gmm",
+  "variant": "tuned",
+  "configuration": {
+    "covariance_type": "tied",
+    "init_params": "kmeans",
+    "max_iter": 200,
+    "means_init": null,
+    "n_components": 2,
+    "n_init": 3,
+    "precisions_init": null,
+    "random_state": 42,
+    "reg_covar": 1e-06,
+    "tol": 0.001,
+    "verbose": 0,
+    "verbose_interval": 10,
+    "warm_start": false,
+    "weights_init": null
+  },
+  "rows_total": 53043,
+  "rows_fitted": 20000,
+  "sample_size": 20000,
+  "transformed_features": 41,
+  "n_clusters": 2,
+  "silhouette": 0.13850610288835175,
+  "davies_bouldin": 2.7880009694111276,
+  "inertia": null,
+  "bic": -1396855.9731915267,
+  "aic": -1404316.865441121,
+  "features": [
+    "TotalNights",
+    "Adults",
+    "HasKids",
+    "LeadTimeLog",
+    "ADR",
+    "TotalOfSpecialRequests",
+    "ArrivalDateMonth",
+    "Meal",
+    "MarketSegment",
+    "CustomerType",
+    "ReservedRoomType"
+  ],
+  "outcome_used_for_fitting": false,
+  "random_state": 42,
+  "best_search": {
+    "params": {
+      "n_components": 2,
+      "covariance_type": "tied"
+    },
+    "silhouette": 0.13850610288835175,
+    "davies_bouldin": 2.7880009694111276,
+    "n_clusters": 2
+  },
+  "artifact_path": "artifacts/clustering/gmm/tuned.joblib.gz"
+}

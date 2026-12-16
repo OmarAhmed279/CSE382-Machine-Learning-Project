@@ -4,5 +4,6 @@ __pycache__/
 .idea/
 .vscode/
 artifacts/
+data/processed/
 outputs/*.joblib
 outputs/*.pkl

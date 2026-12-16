@@ -1,16 +1,28 @@
 {
   "task": "clustering",
-  "algorithm": "KMeans baseline",
+  "algorithm": "kmeans",
+  "variant": "baseline",
   "configuration": {
+    "algorithm": "lloyd",
+    "copy_x": true,
+    "init": "k-means++",
+    "max_iter": 300,
     "n_clusters": 8,
-    "random_state": 42
+    "n_init": 10,
+    "random_state": 42,
+    "tol": 0.0001,
+    "verbose": 0
   },
-  "rows": 53043,
+  "rows_total": 53043,
+  "rows_fitted": 53043,
+  "sample_size": null,
   "transformed_features": 41,
-  "silhouette_sample_size": 5000,
-  "silhouette": 0.11533943357738545,
-  "davies_bouldin": 1.995710804561088,
-  "inertia": 264135.3096942431,
+  "n_clusters": 8,
+  "silhouette": 0.12793810452206075,
+  "davies_bouldin": 1.9364171597638933,
+  "inertia": 256411.8457197194,
+  "bic": null,
+  "aic": null,
   "features": [
     "TotalNights",
     "Adults",
@@ -24,5 +36,7 @@
     "CustomerType",
     "ReservedRoomType"
   ],
-  "outcome_used_for_fitting": false
+  "outcome_used_for_fitting": false,
+  "random_state": 42,
+  "artifact_path": "artifacts/clustering/kmeans/baseline.joblib.gz"
 }

@@ -1,29 +1,96 @@
-"""Milestone 1 K-Means baseline using booking-time attributes only."""
+"""Clustering baselines and hyperparameter optimization.
+
+Three algorithms are supported: K-Means, Agglomerative Hierarchical Clustering,
+and a Gaussian Mixture Model. Each algorithm is fitted once with a baseline
+configuration and once after an unsupervised parameter search (Silhouette,
+tie-broken by Davies-Bouldin).
+"""
 
 from __future__ import annotations
 
+import itertools
 import json
+import shutil
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any, Callable
 
+import joblib
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from sklearn.cluster import KMeans
+from sklearn.cluster import AgglomerativeClustering, KMeans
 from sklearn.compose import ColumnTransformer
 from sklearn.decomposition import PCA
 from sklearn.metrics import davies_bouldin_score, silhouette_score
+from sklearn.mixture import GaussianMixture
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+from src.config import RANDOM_STATE
 from src.data.loader import PROJECT_ROOT, load_h2
 from src.preprocessing.preprocessor import clean_common
 
-RANDOM_STATE = 42
 NUMERIC = ["TotalNights", "Adults", "HasKids", "LeadTimeLog", "ADR", "TotalOfSpecialRequests"]
 CATEGORICAL = ["ArrivalDateMonth", "Meal", "MarketSegment", "CustomerType", "ReservedRoomType"]
+METRIC_SAMPLE_SIZE = 5_000
+
+
+@dataclass(frozen=True)
+class ClusteringSpec:
+    name: str
+    baseline_factory: Callable[[], Any]
+    param_grid: dict[str, list[Any]]
+    sample_size: int | None = None
+
+
+CLUSTERING_MODELS: dict[str, ClusteringSpec] = {
+    "kmeans": ClusteringSpec(
+        name="kmeans",
+        baseline_factory=lambda: KMeans(n_clusters=8, random_state=RANDOM_STATE, n_init=10),
+        param_grid={"n_clusters": list(range(2, 13))},
+        sample_size=None,
+    ),
+    "agglomerative": ClusteringSpec(
+        name="agglomerative",
+        baseline_factory=lambda: AgglomerativeClustering(n_clusters=8, linkage="ward"),
+        param_grid={
+            "n_clusters": list(range(2, 11)),
+            "linkage": ["ward", "complete", "average"],
+        },
+        sample_size=5_000,
+    ),
+    "gmm": ClusteringSpec(
+        name="gmm",
+        baseline_factory=lambda: GaussianMixture(
+            n_components=8,
+            covariance_type="diag",
+            random_state=RANDOM_STATE,
+            n_init=3,
+            max_iter=200,
+        ),
+        param_grid={
+            "n_components": list(range(2, 11)),
+            "covariance_type": ["diag", "tied"],
+        },
+        sample_size=20_000,
+    ),
+}
+
+
+def available_algorithms() -> list[str]:
+    return list(CLUSTERING_MODELS.keys())
+
+
+def resolve_algorithm_names(algorithm: str) -> list[str]:
+    if algorithm == "all":
+        return available_algorithms()
+    if algorithm not in CLUSTERING_MODELS:
+        raise ValueError(f"Unknown clustering algorithm: {algorithm}")
+    return [algorithm]
 
 
 def _booking_features(dataset: pd.DataFrame) -> pd.DataFrame:
@@ -39,49 +106,99 @@ def _booking_features(dataset: pd.DataFrame) -> pd.DataFrame:
     return features
 
 
-def run_clustering_baseline(output_dir: str | Path | None = None) -> dict:
-    output_path = Path(output_dir) if output_dir else PROJECT_ROOT / "outputs"
-    output_path.mkdir(parents=True, exist_ok=True)
+def _prepare_data():
     dataset = clean_common(load_h2())
     features = _booking_features(dataset)
-
     preprocessor = ColumnTransformer(
         [
             ("numeric", StandardScaler(), NUMERIC),
-            ("categorical", OneHotEncoder(handle_unknown="ignore", sparse_output=False), CATEGORICAL),
+            (
+                "categorical",
+                OneHotEncoder(handle_unknown="ignore", sparse_output=False),
+                CATEGORICAL,
+            ),
         ]
     )
-    matrix = preprocessor.fit_transform(features)
-    model = KMeans(n_clusters=8, random_state=RANDOM_STATE)
-    labels = model.fit_predict(matrix)
+    matrix = np.asarray(preprocessor.fit_transform(features))
+    return dataset, features, preprocessor, matrix
 
-    metrics = {
-        "task": "clustering",
-        "algorithm": "KMeans baseline",
-        "configuration": {"n_clusters": 8, "random_state": RANDOM_STATE},
-        "rows": int(len(features)),
-        "transformed_features": int(matrix.shape[1]),
-        "silhouette_sample_size": int(min(5_000, len(features))),
-        "silhouette": float(
-            silhouette_score(
-                matrix,
-                labels,
-                sample_size=min(5_000, len(features)),
-                random_state=RANDOM_STATE,
-            )
-        ),
-        "davies_bouldin": float(davies_bouldin_score(matrix, labels)),
-        "inertia": float(model.inertia_),
-        "features": NUMERIC + CATEGORICAL,
-        "outcome_used_for_fitting": False,
-    }
-    (output_path / "clustering_baseline_metrics.json").write_text(
-        json.dumps(metrics, indent=2), encoding="utf-8", newline="\n"
+
+def _sample_indices(size: int, sample_size: int | None) -> np.ndarray | None:
+    if sample_size is None or sample_size >= size:
+        return None
+    rng = np.random.default_rng(RANDOM_STATE)
+    return np.sort(rng.choice(size, size=sample_size, replace=False))
+
+
+def _fit_model(spec: ClusteringSpec, params: dict[str, Any], matrix: np.ndarray):
+    model = spec.baseline_factory()
+    if params:
+        model.set_params(**params)
+    indices = _sample_indices(len(matrix), spec.sample_size)
+    fit_matrix = matrix if indices is None else matrix[indices]
+    labels = model.fit_predict(fit_matrix)
+    return model, labels, indices
+
+
+def _score(matrix: np.ndarray, labels: np.ndarray) -> tuple[float, float]:
+    silhouette = float(
+        silhouette_score(
+            matrix,
+            labels,
+            sample_size=min(METRIC_SAMPLE_SIZE, len(matrix)),
+            random_state=RANDOM_STATE,
+        )
     )
+    davies_bouldin = float(davies_bouldin_score(matrix, labels))
+    return silhouette, davies_bouldin
 
+
+def _tune(spec: ClusteringSpec, matrix: np.ndarray) -> dict[str, Any]:
+    keys = list(spec.param_grid)
+    combinations = list(itertools.product(*(spec.param_grid[key] for key in keys)))
+    best: dict[str, Any] | None = None
+
+    for combination in combinations:
+        params = dict(zip(keys, combination))
+        model, labels, indices = _fit_model(spec, params, matrix)
+        fit_matrix = matrix if indices is None else matrix[indices]
+        if len(np.unique(labels)) < 2:
+            continue
+        silhouette, davies_bouldin = _score(fit_matrix, labels)
+        candidate = {
+            "params": params,
+            "silhouette": silhouette,
+            "davies_bouldin": davies_bouldin,
+            "n_clusters": int(len(np.unique(labels))),
+        }
+        if best is None or (
+            silhouette > best["silhouette"]
+            or (silhouette == best["silhouette"] and davies_bouldin < best["davies_bouldin"])
+        ):
+            best = candidate
+
+    if best is None:
+        raise RuntimeError(f"No valid parameter combination found for {spec.name}")
+    return best
+
+
+def _artifact_path(name: str, variant: str) -> Path:
+    return PROJECT_ROOT / "artifacts" / "clustering" / name / f"{variant}.joblib.gz"
+
+
+def _metrics_path(name: str, variant: str) -> Path:
+    return PROJECT_ROOT / "outputs" / "clustering" / name / f"{variant}_metrics.json"
+
+
+def _save_profiles(
+    dataset: pd.DataFrame,
+    features: pd.DataFrame,
+    labels: np.ndarray,
+    path: Path,
+) -> None:
     profile_data = features[["TotalNights", "Adults", "HasKids", "ADR", "TotalOfSpecialRequests"]].copy()
     profile_data["cluster"] = labels
-    profile_data["IsCanceled_posthoc"] = dataset["IsCanceled"].to_numpy()
+    profile_data["IsCanceled_posthoc"] = dataset.loc[features.index, "IsCanceled"].to_numpy()
     profile = profile_data.groupby("cluster").agg(
         size=("cluster", "size"),
         mean_nights=("TotalNights", "mean"),
@@ -91,30 +208,170 @@ def run_clustering_baseline(output_dir: str | Path | None = None) -> dict:
         mean_special_requests=("TotalOfSpecialRequests", "mean"),
         posthoc_cancel_rate=("IsCanceled_posthoc", "mean"),
     )
-    profile.to_csv(output_path / "clustering_profiles.csv", lineterminator="\n")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    profile.to_csv(path, lineterminator="\n")
 
+
+def _save_pca_plot(matrix: np.ndarray, labels: np.ndarray, path: Path, title: str) -> None:
     rng = np.random.default_rng(RANDOM_STATE)
-    sample_indices = rng.choice(len(matrix), size=min(10_000, len(matrix)), replace=False)
+    indices = rng.choice(len(matrix), size=min(10_000, len(matrix)), replace=False)
     pca = PCA(n_components=2, random_state=RANDOM_STATE)
-    coordinates = pca.fit_transform(matrix[sample_indices])
+    coordinates = pca.fit_transform(matrix[indices])
     fig, axis = plt.subplots(figsize=(9, 7))
     scatter = axis.scatter(
-        coordinates[:, 0], coordinates[:, 1], c=labels[sample_indices], s=5, alpha=0.5, cmap="tab10"
+        coordinates[:, 0],
+        coordinates[:, 1],
+        c=labels[indices],
+        s=5,
+        alpha=0.5,
+        cmap="tab10",
     )
     axis.set(
-        title="K-Means baseline clusters (PCA projection)",
+        title=title,
         xlabel=f"PC1 ({pca.explained_variance_ratio_[0]:.1%})",
         ylabel=f"PC2 ({pca.explained_variance_ratio_[1]:.1%})",
     )
     axis.legend(*scatter.legend_elements(), title="Cluster", fontsize=8)
     plt.tight_layout()
-    plt.savefig(output_path / "clustering_pca.png", dpi=150)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(path, dpi=150)
     plt.close(fig)
 
+
+def _run_variant(
+    spec: ClusteringSpec,
+    params: dict[str, Any] | None,
+    variant: str,
+    dataset: pd.DataFrame,
+    features: pd.DataFrame,
+    preprocessor: ColumnTransformer,
+    matrix: np.ndarray,
+    search_result: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    model, labels, indices = _fit_model(spec, params or {}, matrix)
+    fit_matrix = matrix if indices is None else matrix[indices]
+    silhouette, davies_bouldin = _score(fit_matrix, labels)
+
+    metrics: dict[str, Any] = {
+        "task": "clustering",
+        "algorithm": spec.name,
+        "variant": variant,
+        "configuration": {
+            key: value
+            for key, value in model.get_params().items()
+            if isinstance(value, (str, int, float, bool, type(None)))
+        },
+        "rows_total": int(len(matrix)),
+        "rows_fitted": int(len(fit_matrix)),
+        "sample_size": spec.sample_size,
+        "transformed_features": int(matrix.shape[1]),
+        "n_clusters": int(len(np.unique(labels))),
+        "silhouette": silhouette,
+        "davies_bouldin": davies_bouldin,
+        "inertia": float(model.inertia_) if hasattr(model, "inertia_") else None,
+        "bic": float(model.bic(fit_matrix)) if hasattr(model, "bic") else None,
+        "aic": float(model.aic(fit_matrix)) if hasattr(model, "aic") else None,
+        "features": NUMERIC + CATEGORICAL,
+        "outcome_used_for_fitting": False,
+        "random_state": RANDOM_STATE,
+    }
+    if search_result is not None:
+        metrics["best_search"] = search_result
+
+    artifact_path = _artifact_path(spec.name, variant)
+    artifact_path.parent.mkdir(parents=True, exist_ok=True)
+    pipeline = Pipeline([("preprocessor", preprocessor), ("model", model)])
+    joblib.dump(pipeline, artifact_path)
+    metrics["artifact_path"] = artifact_path.relative_to(PROJECT_ROOT).as_posix()
+
+    metrics_path = _metrics_path(spec.name, variant)
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    metrics_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8", newline="\n")
+
+    if indices is None:
+        profile_features = features
+        profile_labels = labels
+    elif hasattr(model, "predict"):
+        profile_features = features
+        profile_labels = model.predict(matrix)
+    else:
+        profile_features = features.iloc[indices]
+        profile_labels = labels
+
+    profiles_path = metrics_path.with_name(f"{variant}_profiles.csv")
+    _save_profiles(dataset, profile_features, profile_labels, profiles_path)
+
+    pca_path = metrics_path.with_name(f"{variant}_pca.png")
+    _save_pca_plot(
+        fit_matrix,
+        labels,
+        pca_path,
+        f"{spec.name} {variant} clusters (PCA projection)",
+    )
+
+    if spec.name == "kmeans" and variant == "baseline":
+        (PROJECT_ROOT / "outputs" / "clustering_baseline_metrics.json").write_text(
+            json.dumps(metrics, indent=2), encoding="utf-8", newline="\n"
+        )
+        shutil.copyfile(profiles_path, PROJECT_ROOT / "outputs" / "clustering_profiles.csv")
+        shutil.copyfile(pca_path, PROJECT_ROOT / "outputs" / "clustering_pca.png")
+
     print(json.dumps(metrics, indent=2))
-    print(f"Saved clustering outputs to {output_path}")
+    print(f"Saved {metrics_path}")
     return metrics
 
 
+def run_clustering(algorithm: str = "all") -> list[dict[str, Any]]:
+    dataset, features, preprocessor, matrix = _prepare_data()
+    results: list[dict[str, Any]] = []
+
+    for name in resolve_algorithm_names(algorithm):
+        spec = CLUSTERING_MODELS[name]
+        results.append(
+            _run_variant(
+                spec=spec,
+                params=None,
+                variant="baseline",
+                dataset=dataset,
+                features=features,
+                preprocessor=preprocessor,
+                matrix=matrix,
+            )
+        )
+        best = _tune(spec, matrix)
+        results.append(
+            _run_variant(
+                spec=spec,
+                params=best["params"],
+                variant="tuned",
+                dataset=dataset,
+                features=features,
+                preprocessor=preprocessor,
+                matrix=matrix,
+                search_result=best,
+            )
+        )
+
+    comparison_path = PROJECT_ROOT / "outputs" / "clustering" / "comparison.json"
+    comparison_path.parent.mkdir(parents=True, exist_ok=True)
+    existing: list[dict[str, Any]] = []
+    if comparison_path.exists():
+        try:
+            existing = json.loads(comparison_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            existing = []
+    updated_algorithms = {result["algorithm"] for result in results}
+    merged = [row for row in existing if row.get("algorithm") not in updated_algorithms]
+    merged.extend(results)
+    comparison_path.write_text(json.dumps(merged, indent=2), encoding="utf-8", newline="\n")
+    print(f"Saved {comparison_path}")
+    return results
+
+
+# Backwards-compatible name used by main.py before the M2 refactor.
+def run_clustering_baseline(output_dir: str | Path | None = None) -> list[dict[str, Any]]:
+    return run_clustering("kmeans")
+
+
 if __name__ == "__main__":
-    run_clustering_baseline()
+    run_clustering("all")

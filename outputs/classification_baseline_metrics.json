@@ -50,5 +50,6 @@
     "DepositType",
     "CustomerType"
   ],
+  "artifact_path": "artifacts/classification/logistic_regression/baseline.joblib.gz",
   "final_test_evaluated": false
 }

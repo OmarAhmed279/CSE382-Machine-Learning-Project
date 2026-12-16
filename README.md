@@ -40,9 +40,14 @@ https://raw.githubusercontent.com/afaq-ahmad/Hotel-booking-demand-Case-Study/mas
 
 ```powershell
 python main.py analyze
-python main.py train --task regression
+python main.py prepare --task regression
+python main.py prepare --task classification
+python main.py train --task regression --model all
+python main.py tune --task regression --model all --cv 5 --n-iter 20
+python main.py evaluate --task regression --model all --variant tuned
 python main.py train --task classification
-python main.py cluster
+python main.py cluster --algorithm all
+python main.py predict --task regression --model linear_regression --variant tuned --input path/to/bookings.csv
 python main.py gui
 python main.py all
 ```

@@ -81,5 +81,43 @@ CLASSIFICATION_MODELS: dict[str, ModelSpecification] = {
 def available_models() -> list[str]:
     return list(CLASSIFICATION_MODELS.keys())
 
+def resolve_model_names(model: str) -> list[str]:
+    if model == "all":
+        return available_models()
+    if model not in CLASSIFICATION_MODELS:
+        raise ValueError(f"Unknown classification model: {model}")
+    return [model]
 
 
+def load_classification_splits(force_recreate: bool = False) -> tuple[DataSplits, list[str]]:
+    features = CLASSIFICATION_NUMERIC + CLASSIFICATION_CATEGORICAL
+    split_path = get_split_path("classification")
+    if split_path.exists() and not force_recreate:
+        return load_splits("classification"), features
+
+    dataset = clean_common(load_h2(),False)
+    X, y = dataset[features], dataset["IsCanceled"].astype(int)
+    splits = split_supervised(X, y, stratify=True)
+    save_splits(splits, "classification")
+    return splits, features
+
+
+def build_pipeline(estimator: BaseEstimator, reducer: BaseEstimator | None = None) -> Pipeline:
+    steps: list[tuple[str, BaseEstimator]] = [
+        (
+            "preprocessor",
+            build_supervised_preprocessor(CLASSIFICATION_NUMERIC, CLASSIFICATION_CATEGORICAL),
+        )
+    ]
+    if reducer is not None:
+        steps.append(("reducer", reducer))
+    steps.append(("model", estimator))
+    return Pipeline(steps)
+
+def get_artifact_path(model_name: str, variant: str = "baseline") -> Path:
+    return PROJECT_ROOT / "artifacts" / "classification" / model_name / f"{variant}.joblib.gz"
+
+
+def save_artifact(model: Pipeline, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(model, path)

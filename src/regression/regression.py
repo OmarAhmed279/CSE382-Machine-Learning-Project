@@ -8,9 +8,10 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-from scipy.stats import uniform
+from scipy.stats import uniform, randint
 from scipy.stats import loguniform
 from sklearn.base import BaseEstimator
+from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import SGDRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
@@ -25,6 +26,8 @@ from src.preprocessing.preprocessor import (
     clean_common,
     clean_regression_target,
 )
+
+RANDOM_STATE = 42
 
 REGRESSION_MODELS: dict[str, ModelSpecification] = {
     "linear_regression": ModelSpecification(
@@ -41,6 +44,30 @@ REGRESSION_MODELS: dict[str, ModelSpecification] = {
             "model__eta0": loguniform(1e-4, 1e-1),
             "model__power_t": uniform(0.1, 0.5),  # Samples in [0.1, 0.6]; used when learning_rate='invscaling'
         }
+    ),"hist_gradient_boosting": ModelSpecification(
+        "hist_gradient_boosting",
+        TaskType.REGRESSION,
+        lambda: HistGradientBoostingRegressor(random_state=RANDOM_STATE),
+        {
+            "model__learning_rate": loguniform(0.01, 0.2),
+            "model__max_iter": randint(150, 500),
+            "model__max_leaf_nodes": randint(15, 127),
+            "model__min_samples_leaf": randint(10, 80),
+            "model__l2_regularization": loguniform(1e-4, 10.0),
+            "model__max_bins": [128, 255],
+        },
+    ),
+    "random_forest": ModelSpecification(
+        "random_forest",
+        TaskType.REGRESSION,
+        lambda: RandomForestRegressor(random_state=RANDOM_STATE, n_jobs=-1),
+        {
+            "model__n_estimators": randint(100, 350),
+            "model__max_depth": [12, 20, 30, None],
+            "model__min_samples_split": randint(2, 15),
+            "model__min_samples_leaf": randint(1, 10),
+            "model__max_features": ["sqrt", "log2", 0.5, 0.8],
+        },
     ),
 }
 
@@ -132,7 +159,7 @@ def train_regression(model: str):
 
     return results
 
-def tune_regression(model: str, cv: int = 5) -> list[dict]:
+def tune_regression(model: str, cv: int = 5, num_iter: int = 30) -> list[dict]:
     datasplit, features = load_regression_splits()
     results = []
 
@@ -141,7 +168,7 @@ def tune_regression(model: str, cv: int = 5) -> list[dict]:
         search = RandomizedSearchCV(
             estimator=build_pipeline(spec.build()),
             param_distributions=spec.param_grid,
-            n_iter=20, #make this a variable you can control
+            n_iter=num_iter, #make this a variable you can control
             scoring="neg_mean_squared_error",
             cv=cv,
             n_jobs=-1,

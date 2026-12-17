@@ -35,9 +35,8 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from src.config import RANDOM_STATE
 from src.data.loader import PROJECT_ROOT, load_h2
 from src.preprocessing.preprocessor import clean_common
+from src.features.features import CLUSTERING_NUMERIC, CLUSTERING_CATEGORICAL
 
-NUMERIC = ["TotalNights", "Adults", "HasKids", "LeadTimeLog", "ADR", "TotalOfSpecialRequests"]
-CATEGORICAL = ["ArrivalDateMonth", "Meal", "MarketSegment", "CustomerType", "ReservedRoomType"]
 METRIC_SAMPLE_SIZE = 5_000
 MIN_CLUSTER_FRACTION = 0.05
 
@@ -104,7 +103,7 @@ def _booking_features(dataset: pd.DataFrame) -> pd.DataFrame:
     features["LeadTimeLog"] = np.log1p(dataset["LeadTime"])
     features["ADR"] = dataset["ADR"].clip(lower=0, upper=1_000)
     features["TotalOfSpecialRequests"] = dataset["TotalOfSpecialRequests"]
-    for column in CATEGORICAL:
+    for column in CLUSTERING_CATEGORICAL:
         features[column] = dataset[column]
     return features
 
@@ -114,11 +113,11 @@ def _prepare_data():
     features = _booking_features(dataset)
     preprocessor = ColumnTransformer(
         [
-            ("numeric", StandardScaler(), NUMERIC),
+            ("numeric", StandardScaler(), CLUSTERING_NUMERIC),
             (
                 "categorical",
                 OneHotEncoder(handle_unknown="ignore", sparse_output=False),
-                CATEGORICAL,
+                CLUSTERING_CATEGORICAL,
             ),
         ]
     )
@@ -469,7 +468,7 @@ def _run_variant(
         "inertia": float(model.inertia_) if hasattr(model, "inertia_") else None,
         "bic": float(model.bic(fit_matrix)) if hasattr(model, "bic") else None,
         "aic": float(model.aic(fit_matrix)) if hasattr(model, "aic") else None,
-        "features": NUMERIC + CATEGORICAL,
+        "features": CLUSTERING_NUMERIC + CLUSTERING_CATEGORICAL,
         "outcome_used_for_fitting": False,
         "random_state": RANDOM_STATE,
     }

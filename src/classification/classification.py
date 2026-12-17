@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from time import perf_counter
+from datetime import datetime
 
 import joblib
 import numpy as np
@@ -114,16 +115,39 @@ def build_pipeline(estimator: BaseEstimator, reducer: BaseEstimator | None = Non
     steps.append(("model", estimator))
     return Pipeline(steps)
 
-def get_artifact_path(model_name: str, variant: str = "baseline") -> Path:
-    return PROJECT_ROOT / "artifacts" / "classification" / model_name / f"{variant}.joblib.gz"
+def _timestamp() -> str:
+    return datetime.now().strftime("%Y%m%d_%H%M%S")
+
+
+def get_artifact_path(model_name: str, variant: str = "baseline", run_id: str | None = None) -> Path:
+    suffix = f"_{run_id}" if run_id else ""
+    return (
+        PROJECT_ROOT
+        / "artifacts"
+        / "classification"
+        / model_name
+        / f"{variant}{suffix}.joblib.gz"
+    )
 
 
 def save_artifact(model: Pipeline, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, path)
 
-def get_metrics_path(model_name: str, variant: str = "baseline", mode: str = "train") -> Path:
-        return PROJECT_ROOT / "outputs" / "classification" / model_name / f"{variant}_{mode}_metrics.json"
+def get_metrics_path(
+    model_name: str,
+    variant: str = "baseline",
+    mode: str = "train",
+    run_id: str | None = None,
+) -> Path:
+    suffix = f"_{run_id}" if run_id else ""
+    return (
+        PROJECT_ROOT
+        / "outputs"
+        / "classification"
+        / model_name
+        / f"{variant}_{mode}_{suffix or 'latest'}_metrics.json"
+    )
 
 
 def save_metrics(metrics: dict, path: Path) -> None:
@@ -214,7 +238,7 @@ def tune_classification(model: str = "all", cv: int = 3, n_iter: int = 15) -> li
             n_iter=n_iter,
             scoring="roc_auc",
             cv=cv,
-            n_jobs=-1,
+            n_jobs=1,
             refit=True,
             random_state=RANDOM_STATE,
         )

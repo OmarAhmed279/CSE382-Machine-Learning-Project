@@ -6,7 +6,7 @@
   "prediction_point": "booking creation",
   "selection_partition": "validation",
   "random_state": 42,
-  "fit_seconds": 1.9606731999956537,
+  "fit_seconds": 1.9171135999786202,
   "split_rows": {
     "train": 50495,
     "validation": 12624,

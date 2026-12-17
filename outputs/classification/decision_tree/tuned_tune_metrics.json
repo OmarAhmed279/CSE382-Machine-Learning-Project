@@ -1,0 +1,67 @@
+{
+  "task": "classification",
+  "mode": "tune",
+  "model": "decision_tree",
+  "variant": "tuned",
+  "prediction_point": "booking creation",
+  "selection_partition": "validation",
+  "random_state": 42,
+  "tune_seconds": 32.08651629998349,
+  "cv_folds": 3,
+  "n_iter": 10,
+  "best_params": {
+    "model__criterion": "gini",
+    "model__max_depth": 16,
+    "model__min_samples_leaf": 15,
+    "model__min_samples_split": 12
+  },
+  "best_cv_roc_auc": 0.9140492013794287,
+  "split_rows": {
+    "train": 50495,
+    "validation": 12624,
+    "test": 15780
+  },
+  "accuracy": 0.8418092522179975,
+  "precision": 0.8409937888198757,
+  "recall": 0.7677187677187677,
+  "F1": 0.8026874814741626,
+  "ROC_AUC": 0.9210410665476805,
+  "PR_AUC": 0.9059319330312824,
+  "confusion_matrix": [
+    [
+      6565,
+      768
+    ],
+    [
+      1229,
+      4062
+    ]
+  ],
+  "features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateWeekNumber",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "StaysInWeekNights",
+    "Adults",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "RequiredCarParkingSpaces",
+    "TotalOfSpecialRequests",
+    "ADR",
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "DepositType",
+    "CustomerType"
+  ],
+  "artifact_path": "artifacts/classification/decision_tree/tuned.joblib.gz",
+  "final_test_evaluated": false
+}

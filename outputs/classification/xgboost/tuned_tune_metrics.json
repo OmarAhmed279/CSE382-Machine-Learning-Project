@@ -1,0 +1,69 @@
+{
+  "task": "classification",
+  "mode": "tune",
+  "model": "xgboost",
+  "variant": "tuned",
+  "prediction_point": "booking creation",
+  "selection_partition": "validation",
+  "random_state": 42,
+  "tune_seconds": 66.91317729998264,
+  "cv_folds": 3,
+  "n_iter": 10,
+  "best_params": {
+    "model__colsample_bytree": 1.0,
+    "model__learning_rate": 0.18631003721334807,
+    "model__max_depth": 9,
+    "model__min_child_weight": 5,
+    "model__n_estimators": 266,
+    "model__subsample": 0.8
+  },
+  "best_cv_roc_auc": 0.9388515569103811,
+  "split_rows": {
+    "train": 50495,
+    "validation": 12624,
+    "test": 15780
+  },
+  "accuracy": 0.8695342205323194,
+  "precision": 0.8580974842767296,
+  "recall": 0.8251748251748252,
+  "F1": 0.8413141921187012,
+  "ROC_AUC": 0.9453315986794779,
+  "PR_AUC": 0.9364213158169263,
+  "confusion_matrix": [
+    [
+      6611,
+      722
+    ],
+    [
+      925,
+      4366
+    ]
+  ],
+  "features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateWeekNumber",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "StaysInWeekNights",
+    "Adults",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "RequiredCarParkingSpaces",
+    "TotalOfSpecialRequests",
+    "ADR",
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "DepositType",
+    "CustomerType"
+  ],
+  "artifact_path": "artifacts/classification/xgboost/tuned.joblib.gz",
+  "final_test_evaluated": false
+}

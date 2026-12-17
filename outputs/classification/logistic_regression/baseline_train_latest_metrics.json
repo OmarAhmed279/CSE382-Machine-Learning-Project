@@ -1,0 +1,58 @@
+{
+  "task": "classification",
+  "mode": "train",
+  "model": "logistic_regression",
+  "variant": "baseline",
+  "prediction_point": "booking creation",
+  "selection_partition": "validation",
+  "random_state": 42,
+  "fit_seconds": 3.408926200005226,
+  "split_rows": {
+    "train": 50495,
+    "validation": 12624,
+    "test": 15780
+  },
+  "accuracy": 0.804340937896071,
+  "precision": 0.8318042813455657,
+  "recall": 0.6683046683046683,
+  "F1": 0.7411444141689373,
+  "ROC_AUC": 0.8837048305205949,
+  "PR_AUC": 0.871025168362266,
+  "confusion_matrix": [
+    [
+      6618,
+      715
+    ],
+    [
+      1755,
+      3536
+    ]
+  ],
+  "features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateWeekNumber",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "StaysInWeekNights",
+    "Adults",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "RequiredCarParkingSpaces",
+    "TotalOfSpecialRequests",
+    "ADR",
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "DepositType",
+    "CustomerType"
+  ],
+  "artifact_path": "artifacts/classification/logistic_regression/baseline.joblib.gz",
+  "final_test_evaluated": false
+}

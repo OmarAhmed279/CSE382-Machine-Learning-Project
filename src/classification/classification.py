@@ -137,14 +137,18 @@ def get_run_metrics_path(
 
 
 def get_artifact_path(model_name: str, variant: str = "baseline", run_id: str | None = None) -> Path:
-    suffix = f"_{run_id}" if run_id else ""
-    return (
-        PROJECT_ROOT
-        / "artifacts"
-        / "classification"
-        / model_name
-        / f"{variant}{suffix}.joblib.gz"
-    )
+    model_dir = PROJECT_ROOT / "artifacts" / "classification" / model_name
+    if run_id:
+        return model_dir / f"{variant}_{run_id}.joblib.gz"
+
+    canonical = model_dir / f"{variant}.joblib.gz"
+    if canonical.exists():
+        return canonical
+
+    run_artifacts = sorted(model_dir.glob(f"{variant}_*.joblib.gz"))
+    if run_artifacts:
+        return run_artifacts[-1]
+    return canonical
 
 
 def save_artifact(model: Pipeline, path: Path) -> None:

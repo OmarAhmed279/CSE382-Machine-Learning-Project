@@ -32,7 +32,7 @@ REGRESSION_MODELS: dict[str, ModelSpecification] = {
     "linear_regression": ModelSpecification(
         "linear_regression",
         TaskType.REGRESSION,
-        SGDRegressor,
+        lambda: SGDRegressor(random_state=RANDOM_STATE),
         {
             "model__loss": ["squared_error", "huber", "epsilon_insensitive"],
             "model__epsilon": loguniform(0.1, 10.0),
@@ -89,22 +89,22 @@ def load_regression_splits():
     return splits, features
 
 
-def build_pipeline(estimator: BaseEstimator, n_components: int | float | None = 0.95) -> Pipeline:
+def build_pipeline(estimator: BaseEstimator, n_components: int | float | None = None) -> Pipeline:
+    steps: list[tuple[str, object]] = [
+        (
+            "preprocessor",
+            build_supervised_preprocessor(REGRESSION_NUMERIC, REGRESSION_CATEGORICAL),
+        )
+    ]
     if n_components is not None:
-        return Pipeline(
-            [
-                ("preprocessor", build_supervised_preprocessor(REGRESSION_NUMERIC, REGRESSION_CATEGORICAL),),
-                ("pca", PCA(n_components=n_components, random_state=RANDOM_STATE)),
-                ("model", estimator),
-            ]
-        )
-    else:
-        return Pipeline(
-            [
-                ("preprocessor", build_supervised_preprocessor(REGRESSION_NUMERIC, REGRESSION_CATEGORICAL),),
-                ("model", estimator),
-            ]
-        )
+        steps.append(("pca", PCA(n_components=n_components, random_state=RANDOM_STATE)))
+    steps.append(("model", estimator))
+    return Pipeline(steps)
+
+
+def _build_search_pipeline(spec: ModelSpecification) -> Pipeline:
+    needs_pca = any(key.startswith("pca__") for key in spec.param_grid)
+    return build_pipeline(spec.build(), n_components=0.95 if needs_pca else None)
 
 
 def get_artifact_path(model_name: str, variant: str = "baseline") -> Path:
@@ -190,7 +190,7 @@ def tune_regression(model: str = "all", cv: int = 5, n_iter: int = 30) -> list[d
     for model_name in resolve_model_names(model):
         spec = REGRESSION_MODELS[model_name]
         search = RandomizedSearchCV(
-            estimator=build_pipeline(spec.build()),
+            estimator=_build_search_pipeline(spec),
             param_distributions=spec.param_grid,
             n_iter=n_iter,
             scoring="neg_mean_squared_error",

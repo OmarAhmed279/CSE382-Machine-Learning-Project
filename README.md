@@ -1,10 +1,10 @@
 # CSE382 City Hotel Machine Learning Project
 
-Milestone 1 implementation for the City Hotel (`H2.csv`) dataset. The project contains reproducible EDA plus one leakage-aware baseline for regression, classification, and clustering.
+Machine learning project for the City Hotel (`H2.csv`) dataset. The repository contains reproducible EDA, leakage-aware supervised regression and classification pipelines with baseline/optimized runs, and three tuned clustering algorithms.
 
 GitHub repository: https://github.com/OmarAhmed279/CSE382-Machine-Learning-Project
 
-Submitted online commit SHA: **88dd2e1**.
+See [docs/PROJECT_REVIEW.md](docs/PROJECT_REVIEW.md) for the full project review and remaining Milestone 2 gaps.
 
 ## Team members
 - Omar Ahmed Hussien Ahmed Hussien: 24P0081
@@ -36,7 +36,7 @@ The repository currently contains `data/H2.csv`. If it is absent, download the C
 
 https://raw.githubusercontent.com/afaq-ahmad/Hotel-booking-demand-Case-Study/master/H2.csv
 
-## Milestone 1 commands
+## Commands
 
 ```powershell
 python main.py analyze
@@ -45,14 +45,24 @@ python main.py prepare --task classification
 python main.py train --task regression --model all
 python main.py tune --task regression --model all --cv 5 --n-iter 20
 python main.py evaluate --task regression --model all --variant tuned
-python main.py train --task classification
+python main.py train --task classification --model all
+python main.py tune --task classification --model all --cv 5 --n-iter 20
+python main.py evaluate --task classification --model all --variant tuned
+python main.py compare-pca-lda --model logistic_regression
 python main.py cluster --algorithm all
 python main.py predict --task regression --model linear_regression --variant tuned --input path/to/bookings.csv
+python main.py predict --task classification --model xgboost --variant tuned --input path/to/bookings.csv
 python main.py gui
 python main.py all
 ```
 
-`python main.py all` runs every Milestone 1 task and opens the dashboard automatically when it finishes. Use `python main.py gui` when the outputs already exist and you only want to reopen the dashboard.
+Regression models: `linear_regression`, `hist_gradient_boosting`, `random_forest`.
+Classification models: `logistic_regression`, `decision_tree`, `xgboost`.
+Clustering algorithms: `kmeans`, `agglomerative`, `gmm`.
+
+Classification runs are stored under `outputs/classification/runs/<run_id>/` and artifacts under `artifacts/classification/<model>/`. `evaluate --task classification` and `predict --task classification` default to the latest matching run; pass `--run-id <id>` to select a specific run.
+
+`python main.py all` runs EDA, trains all supervised baselines, runs all clustering algorithms, and opens the dashboard automatically. Use `python main.py gui` when the outputs already exist and you only want to reopen the dashboard.
 
 ## Dashboard
 

@@ -1,0 +1,53 @@
+{
+  "task": "regression",
+  "mode": "tune",
+  "model": "hist_gradient_boosting",
+  "variant": "tuned",
+  "random_state": 42,
+  "split_rows": {
+    "train": 33484,
+    "validation": 8372,
+    "test": 10464
+  },
+  "cv_folds": 5,
+  "n_iter": 30,
+  "best_params": {
+    "model__l2_regularization": 0.0017154588872240115,
+    "model__learning_rate": 0.08052166473456371,
+    "model__max_bins": 128,
+    "model__max_iter": 262,
+    "model__max_leaf_nodes": 115,
+    "model__min_samples_leaf": 65,
+    "pca__n_components": null
+  },
+  "best_cv_neg_mse": -352.55564719251686,
+  "MAE": 12.233237514709328,
+  "MSE": 321.84017216488826,
+  "RMSE": 17.939904463649974,
+  "R2": 0.7919024237699729,
+  "features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateWeekNumber",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "StaysInWeekNights",
+    "Adults",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "RequiredCarParkingSpaces",
+    "TotalOfSpecialRequests",
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "DepositType",
+    "CustomerType"
+  ],
+  "artifact_path": "artifacts/regression/hist_gradient_boosting/tuned.joblib.gz"
+}

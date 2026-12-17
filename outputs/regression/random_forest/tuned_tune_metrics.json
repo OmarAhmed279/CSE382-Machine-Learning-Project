@@ -1,0 +1,53 @@
+{
+  "task": "regression",
+  "mode": "tune",
+  "model": "random_forest",
+  "variant": "tuned",
+  "random_state": 42,
+  "split_rows": {
+    "train": 33484,
+    "validation": 8372,
+    "test": 10464
+  },
+  "cv_folds": 5,
+  "n_iter": 30,
+  "best_params": {
+    "model__max_depth": 20,
+    "model__max_features": 0.3,
+    "model__max_samples": 0.6,
+    "model__min_samples_leaf": 4,
+    "model__min_samples_split": 13,
+    "model__n_estimators": 126,
+    "pca__n_components": null
+  },
+  "best_cv_neg_mse": -401.7148670348944,
+  "MAE": 13.518995445927269,
+  "MSE": 380.4618762976037,
+  "RMSE": 19.50543196900811,
+  "R2": 0.753998409294608,
+  "features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateWeekNumber",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "StaysInWeekNights",
+    "Adults",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "RequiredCarParkingSpaces",
+    "TotalOfSpecialRequests",
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "DepositType",
+    "CustomerType"
+  ],
+  "artifact_path": "artifacts/regression/random_forest/tuned.joblib.gz"
+}

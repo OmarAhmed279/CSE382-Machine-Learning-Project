@@ -1,40 +1,17 @@
 {
   "task": "classification",
-  "mode": "tune",
   "model": "logistic_regression",
   "variant": "tuned",
-  "prediction_point": "booking creation",
-  "selection_partition": "validation",
-  "random_state": 42,
-  "tune_seconds": 54.616025700001046,
-  "cv_folds": 3,
-  "n_iter": 10,
+  "evaluation_set": "validation",
+  "cv_folds": 5,
+  "n_iter": 20,
   "best_params": {
-    "model__C": 4.5705630998014515,
+    "model__C": 56.69849511478853,
     "model__solver": "lbfgs"
   },
-  "best_cv_roc_auc": 0.8847378608956502,
-  "split_rows": {
-    "train": 50495,
-    "validation": 12624,
-    "test": 15780
-  },
-  "accuracy": 0.8034695817490495,
-  "precision": 0.8299671207139502,
-  "recall": 0.6679266679266679,
-  "F1": 0.7401822180333019,
-  "ROC_AUC": 0.8836891084265965,
-  "PR_AUC": 0.8709853040724105,
-  "confusion_matrix": [
-    [
-      6609,
-      724
-    ],
-    [
-      1757,
-      3534
-    ]
-  ],
+  "best_cv_f1": 0.4258504021061622,
+  "cv_f1_std": 0.004077549670281639,
+  "training_time_seconds": 46.70517590000054,
   "features": [
     "LeadTime",
     "ArrivalDateYear",
@@ -48,18 +25,28 @@
     "IsRepeatedGuest",
     "PreviousCancellations",
     "PreviousBookingsNotCanceled",
-    "RequiredCarParkingSpaces",
-    "TotalOfSpecialRequests",
-    "ADR",
     "ArrivalDateMonth",
     "Meal",
     "Country",
     "MarketSegment",
     "DistributionChannel",
     "ReservedRoomType",
-    "DepositType",
     "CustomerType"
   ],
-  "artifact_path": "artifacts/classification/logistic_regression/tuned.joblib.gz",
-  "final_test_evaluated": false
+  "accuracy": 0.7343971631205674,
+  "precision": 0.6257928118393234,
+  "recall": 0.34101382488479265,
+  "f1": 0.44146159582401195,
+  "roc_auc": 0.7545523241356299,
+  "average_precision": 0.5799672660548818,
+  "confusion_matrix": [
+    [
+      5325,
+      531
+    ],
+    [
+      1716,
+      888
+    ]
+  ]
 }

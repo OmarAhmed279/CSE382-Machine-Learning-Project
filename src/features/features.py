@@ -11,8 +11,8 @@ REGRESSION_CATEGORICAL = [
     "ReservedRoomType", "DepositType", "CustomerType",
 ]
 
-CLASSIFICATION_NUMERIC = REGRESSION_NUMERIC + ["ADR"]
-CLASSIFICATION_CATEGORICAL = REGRESSION_CATEGORICAL
+CLASSIFICATION_NUMERIC = [c for c in REGRESSION_NUMERIC if c not in {"RequiredCarParkingSpaces", "TotalOfSpecialRequests"}]
+CLASSIFICATION_CATEGORICAL = [c for c in REGRESSION_CATEGORICAL if c != "DepositType"]
 
 FUTURE_OR_OUTCOME_COLUMNS = [
     "IsCanceled", "AssignedRoomType", "BookingChanges", "DaysInWaitingList",

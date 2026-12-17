@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>City ML — Hotel booking intelligence</title>
+  <link rel="icon" href="data:,"><title>City ML — Hotel booking intelligence</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,7 +24,7 @@
 
       <div class="top-actions">
         <span class="shortcut">Ctrl + Shift + M</span>
-        <button class="run-button" data-view-link="overview">M1 ready <kbd>↵</kbd></button>
+        <button class="run-button" data-view-link="overview">City ML <kbd>↵</kbd></button>
       </div>
     </header>
 
@@ -33,10 +33,10 @@
         <div class="hero grid-cell nodes">
           <p class="kicker">CSE382 / END-TO-END MACHINE LEARNING</p>
           <h1>Hotel booking intelligence,<br><em>built for the full pipeline.</em></h1>
-          <p class="hero-copy">One verified dataset. Three machine-learning tasks. A locked final test set and a workflow we can actually explain.</p>
+          <p class="hero-copy">One verified dataset. Three machine-learning tasks. Explore the original benchmarks and the final cancellation model.</p>
           <div class="hero-actions">
             <button class="primary-action" data-view-link="regression">Explore the models <span>→</span></button>
-            <span class="status-line"><i></i> all milestone 1 checks passed</span>
+            <span class="status-line"><i></i> classification results available</span>
           </div>
         </div>
 
@@ -44,7 +44,7 @@
           <div><span>ROWS</span><strong>79,330</strong><small>City Hotel bookings</small></div>
           <div><span>VARIABLES</span><strong>31</strong><small>original source labels</small></div>
           <div><span>TASKS</span><strong>03</strong><small>regression / class / cluster</small></div>
-          <div><span>FINAL TEST</span><strong class="amber">LOCKED</strong><small>until model selection</small></div>
+          <div><span>TASK B</span><strong class="amber">TEST</strong><small>after model selection</small></div>
         </div>
 
         <div class="stage grid-cell nodes">
@@ -61,7 +61,7 @@
               <div class="window-tools">— □ ×</div>
             </div>
             <div class="editor-tabs">
-              <span class="active">milestone_1.md</span>
+              <span class="active">benchmarks.md</span>
               <span>results.json</span>
               <span>leakage_audit.py</span>
             </div>
@@ -86,10 +86,10 @@
                 <div class="line"><b>04</b><code></code></div>
                 <div class="line"><b>05</b><code><span class="comment"># validation results</span></code></div>
                 <div class="line"><b>06</b><code>regression.r2 = <span class="green-text">0.6867</span></code></div>
-                <div class="line"><b>07</b><code>classification.auc = <span class="green-text">0.8089</span></code></div>
+                <div class="line"><b>07</b><code>classification.auc = <span class="green-text"><span id="auc"></span></span></code></div>
                 <div class="line"><b>08</b><code>clustering.silhouette = <span class="green-text">0.1153</span></code></div>
                 <div class="line"><b>09</b><code></code></div>
-                <div class="line"><b>10</b><code>final_test = <span class="amber-text">"LOCKED"</span></code></div>
+                <div class="line"><b>10</b><code>final_test = <span class="amber-text">"TASK B SCORED"</span></code></div>
               </div>
 
               <aside class="inspector">
@@ -98,7 +98,7 @@
                 <div class="tiny-chart"><i style="--h:34%"></i><i style="--h:48%"></i><i style="--h:42%"></i><i style="--h:67%"></i><i style="--h:58%"></i><i style="--h:82%"></i><i style="--h:75%"></i><i style="--h:91%"></i></div>
               </aside>
             </div>
-            <div class="editor-status"><span>● M1 ready</span><span>Python 3.11+ &nbsp; UTF-8 &nbsp; seed: 42</span></div>
+            <div class="editor-status"><span>● City ML</span><span>Python 3.11+ &nbsp; UTF-8 &nbsp; seed: 42</span></div>
           </div>
         </div>
 
@@ -110,7 +110,7 @@
 
       <section id="regression" class="view">
         <div class="view-intro grid-cell nodes">
-          <p class="kicker">TASK A / REGRESSION</p>
+          <p class="kicker">TASK A / REGRESSION · M1 SNAPSHOT</p>
           <h1>Predicting the rate,<br><em>without seeing the future.</em></h1>
           <p>Linear Regression is the first benchmark for ADR. Every metric below comes from validation data—not the locked final test.</p>
         </div>
@@ -141,28 +141,27 @@ result               <span class="ok">✓ outputs saved</span></pre>
         <div class="view-intro grid-cell nodes">
           <p class="kicker">TASK B / CLASSIFICATION</p>
           <h1>Will the booking stay,<br><em>or disappear?</em></h1>
-          <p>The baseline predicts cancellation at booking creation. Status fields and later booking events never enter the model.</p>
+          <p id="model-label">Cancellation at booking creation</p>
         </div>
-        <div class="result-grid five nodes">
-          <article><span>ACCURACY</span><strong>76.6%</strong></article>
-          <article><span>PRECISION</span><strong>66.3%</strong></article>
-          <article><span>RECALL</span><strong>45.8%</strong></article>
-          <article><span>F1</span><strong>54.2%</strong></article>
-          <article class="featured"><span>ROC-AUC</span><strong>0.809</strong></article>
-        </div>
+        <div class="result-grid five nodes" id="scores"></div>
         <div class="stage grid-cell nodes">
-          <div class="section-copy"><span class="section-index">B</span><h2>The confusion matrix.</h2><p>The model is better at finding kept bookings than canceled ones. That is useful evidence for threshold and model work in M2.</p></div>
+          <div class="section-copy"><span class="section-index">B</span><h2>Cancellation risk</h2>
+            <p id="csv-help">Run python main.py gui --serve for live predictions.</p>
+            <input id="csv" type="file" accept=".csv" hidden aria-label="Booking CSV">
+            <p id="answer" aria-live="polite"></p>
+          </div>
           <div class="matrix-window">
-            <div class="window-label">validation / 8,487 rows</div>
-            <div class="matrix-grid"><span></span><b>PRED. KEPT</b><b>PRED. CANCELED</b><b>ACTUAL KEPT</b><strong>5,328</strong><strong>596</strong><b>ACTUAL CANCELED</b><strong>1,389</strong><strong class="focus">1,174</strong></div>
-            <div class="locked-row"><span>final test</span><b>10,609 rows</b><mark>LOCKED</mark></div>
+            <div class="window-label" id="split"></div>
+            <div class="matrix-grid"><span></span><b>PRED. KEPT</b><b>PRED. CANCELED</b><b>ACTUAL KEPT</b><strong></strong><strong></strong><b>ACTUAL CANCELED</b><strong></strong><strong class="focus"></strong></div>
+            <div class="window-label">Validation F1 by model</div>
+            <div id="comparison"></div>
           </div>
         </div>
       </section>
 
       <section id="clustering" class="view">
         <div class="view-intro grid-cell nodes">
-          <p class="kicker">TASK C / UNSUPERVISED</p>
+          <p class="kicker">TASK C / UNSUPERVISED · M1 SNAPSHOT</p>
           <h1>Patterns first.<br><em>Labels never.</em></h1>
           <p>K-Means groups bookings from booking-time attributes. Cancellation is attached afterward only to interpret what the clusters mean.</p>
         </div>
@@ -195,12 +194,13 @@ result               <span class="ok">✓ outputs saved</span></pre>
           <article><span>02 / CLASSIFICATION</span><h3>No answer in the inputs.</h3><p>Status and status date are removed. The one-hot encoder never sees held-out categories during fitting.</p><footer>booking-time features <b>✓</b></footer></article>
           <article><span>03 / CLUSTERING</span><h3>Outcome comes afterward.</h3><p>Clusters are created without cancellation labels. Outcome rates are post-hoc interpretation only.</p><footer>unsupervised fitting <b>✓</b></footer></article>
         </div>
-        <div class="lock-banner nodes"><span>FINAL TEST POLICY</span><strong>One evaluation after model selection.</strong><mark>LOCKED UNTIL M2</mark></div>
+        <div class="lock-banner nodes"><span>FINAL TEST POLICY</span><strong>One evaluation after model selection.</strong><mark>SELECT FIRST</mark></div>
       </section>
     </main>
 
     <footer class="site-footer frame nodes"><span>City Hotel ML / CSE382</span><span>made by sai :)</span><span>seed 42 · H2 only</span></footer>
   </div>
+  <script src="results.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

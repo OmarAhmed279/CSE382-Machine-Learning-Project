@@ -1,0 +1,2 @@
+LeadTime,ArrivalDateYear,ArrivalDateWeekNumber,ArrivalDateDayOfMonth,StaysInWeekendNights,StaysInWeekNights,Adults,Children,Babies,IsRepeatedGuest,PreviousCancellations,PreviousBookingsNotCanceled,RequiredCarParkingSpaces,TotalOfSpecialRequests,ADR,ArrivalDateMonth,Meal,Country,MarketSegment,DistributionChannel,ReservedRoomType,DepositType,CustomerType
+159,2017,21,22,1,2,1,0.0,0,0,0,0,0,0,126.0,May,BB,CYP,Online TA,TA/TO,A,No Deposit,Transient

@@ -10,12 +10,12 @@ from pathlib import Path
 import pandas as pd
 
 from src.classification.classification import (
-    compare_pca_lda,
-    evaluate_classification,
     load_classification_splits,
-    predict_classification,
+    run_classification_baseline,
     train_classification,
     tune_classification,
+    evaluate_classification,
+    predict_classification, compare_classification_reducers,
 )
 from src.clustering.clustering import run_clustering
 from src.eda.analysis import run_eda
@@ -59,7 +59,6 @@ def build_parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--task", choices=("regression", "classification"), required=True)
     evaluate.add_argument("--model", default="all", help="Model name or 'all'")
     evaluate.add_argument("--variant", choices=("baseline", "tuned"), default="tuned")
-    evaluate.add_argument("--run-id", default=None, help="Classification run ID (default: latest)")
 
     cluster = sub.add_parser("cluster", help="Train and tune clustering algorithms")
     cluster.add_argument(
@@ -71,21 +70,21 @@ def build_parser() -> argparse.ArgumentParser:
     prepare = sub.add_parser("prepare", help="Build and save supervised splits")
     prepare.add_argument("--task", choices=("regression", "classification"), required=True)
 
-    predict = sub.add_parser("predict", help="Predict a target from a CSV file")
+    predict = sub.add_parser("predict", help="Predict ADR or cancellations from a CSV file")
     predict.add_argument("--task", choices=("regression", "classification"), required=True)
-    predict.add_argument("--model", default=None, help="Model name (default depends on task)")
-    predict.add_argument("--variant", choices=("baseline", "tuned"), default="tuned")
-    predict.add_argument("--run-id", default=None, help="Classification run ID (default: latest)")
+    predict.add_argument("--model", default=None)
+    predict.add_argument("--variant", choices=("baseline", "tuned", "pca", "lda", "original"))
     predict.add_argument("--input", required=True, help="CSV with the H2 feature columns")
 
-    representation = sub.add_parser(
-        "compare-pca-lda",
-        help="Compare original, PCA, and LDA representations for classification",
-    )
-    representation.add_argument("--model", default="logistic_regression", help="Model for LDA comparison")
-    representation.add_argument("--pca-variance", type=float, default=0.95, help="PCA variance to retain")
-
-    sub.add_parser("gui", help="Open the visual dashboard")
+    for command in (predict, evaluate):
+        command.add_argument("--run-id", help="Timestamp of a saved classification run")
+    representation = sub.add_parser("compare-pca-lda")
+    representation.add_argument("--model", default="logistic_regression")
+    representation.add_argument("--pca-variance", type=float, default=0.95)
+    for action in ("reduce", "compare", "finalize"):
+        command = sub.add_parser(action)
+        command.add_argument("--task", choices=["classification"], default="classification")
+    sub.add_parser("gui", help="Open the visual dashboard").add_argument("--serve", action="store_true", help="Enable local CSV prediction")
     sub.add_parser("all", help="Run every baseline task, then open the dashboard")
     return parser
 
@@ -93,8 +92,17 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
+    if args.command == "predict" and args.task == "regression" and args.variant not in (None,"baseline","tuned"):
+        parser.error("Regression requires baseline or tuned.")
 
-    if args.command == "analyze":
+    if args.command == "compare-pca-lda":
+        compare_classification_reducers(args.model, args.pca_variance, single=True)
+    elif args.command == "reduce":
+        compare_classification_reducers()
+    elif args.command in ("compare", "finalize"):
+        from src.classification.reporting import summarize
+        summarize(final=args.command == "finalize")
+    elif args.command == "analyze":
         run_eda()
     elif args.command == "train" and args.task == "regression":
         train_regression(args.model)
@@ -103,39 +111,48 @@ def main() -> None:
     elif args.command == "tune" and args.task == "regression":
         tune_regression(args.model, cv=args.cv, n_iter=args.n_iter)
     elif args.command == "tune" and args.task == "classification":
-        tune_classification(args.model, cv=args.cv, n_iter=args.n_iter)
+        tune_classification(
+            args.model, cv=args.cv, n_iter=args.n_iter
+        )
     elif args.command == "evaluate" and args.task == "regression":
         evaluate_regression(args.model, variant=args.variant)
     elif args.command == "evaluate" and args.task == "classification":
-        evaluate_classification(args.model, variant=args.variant, source_run_id=args.run_id)
+        evaluate_classification(
+            args.model, variant=args.variant, source_run_id=args.run_id
+        )
     elif args.command == "cluster":
         run_clustering(args.algorithm)
     elif args.command == "prepare" and args.task == "regression":
         load_regression_splits()
         print("Saved regression splits.")
     elif args.command == "prepare" and args.task == "classification":
-        load_classification_splits()
+        load_classification_splits(force_recreate=True)
         print("Saved classification splits.")
     elif args.command == "predict" and args.task == "regression":
         input_data = pd.read_csv(args.input)
-        model_name = args.model or "linear_regression"
-        predictions = predict_regression(input_data, model_name, args.variant)
+        predictions = predict_regression(input_data, args.model or "linear_regression", args.variant or "tuned")
         print(json.dumps({"predictions": predictions.tolist()}, indent=2))
     elif args.command == "predict" and args.task == "classification":
         input_data = pd.read_csv(args.input)
-        model_name = args.model or "xgboost"
+        if args.model is None and args.variant is None:
+            from src.classification.reporting import selected
+            choice = selected()
+            args.model, args.variant = choice["model"], choice["variant"]
         predictions = predict_classification(
-            input_data, model_name, args.variant, run_id=args.run_id
+            input_data,
+            args.model or "xgboost",
+            args.variant or "tuned", run_id=args.run_id
         )
-        print(json.dumps(predictions, indent=2))
-    elif args.command == "compare-pca-lda":
-        compare_pca_lda(lda_model=args.model, pca_variance=args.pca_variance)
+        print(predictions.to_json(orient="records", indent=2))
+    elif args.command == "gui" and args.serve:
+        from src.classification.dashboard import serve
+        serve()
     elif args.command == "gui":
         launch_gui()
     elif args.command == "all":
         run_eda()
         train_regression("all")
-        train_classification("all")
+        run_classification_baseline()
         run_clustering("all")
         launch_gui()
 

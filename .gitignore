@@ -7,3 +7,6 @@ artifacts/
 data/processed/
 outputs/*.joblib
 outputs/*.pkl
+
+*.egg-info/
+*.joblib.gz

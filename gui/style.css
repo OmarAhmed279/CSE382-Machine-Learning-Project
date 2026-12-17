@@ -192,3 +192,7 @@ main { min-height: calc(100vh - 70px); }
   .trust-line { grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 35px 20px; }.trust-line p { grid-column: 1 / -1; }
   .lock-banner { grid-template-columns: 1fr; gap: 13px; padding: 30px 20px; }
 }
+
+#csv { max-width: 100%; margin-top: 1rem; }
+#answer { white-space: pre-line; max-height: 16rem; overflow: auto; }
+#comparison .locked-row { padding: .45rem 1rem; font-variant-numeric: tabular-nums; }

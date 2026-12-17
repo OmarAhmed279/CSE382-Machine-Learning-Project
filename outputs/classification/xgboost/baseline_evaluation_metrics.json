@@ -1,0 +1,43 @@
+{
+  "task": "classification",
+  "model": "xgboost",
+  "variant": "baseline",
+  "evaluation_set": "test",
+  "features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateWeekNumber",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "StaysInWeekNights",
+    "Adults",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "CustomerType"
+  ],
+  "accuracy": 0.7564718064576862,
+  "precision": 0.6724719101123595,
+  "recall": 0.3739456419868791,
+  "f1": 0.48062638024493076,
+  "roc_auc": 0.8086351097335438,
+  "average_precision": 0.64768298653605,
+  "confusion_matrix": [
+    [
+      6839,
+      583
+    ],
+    [
+      2004,
+      1197
+    ]
+  ]
+}

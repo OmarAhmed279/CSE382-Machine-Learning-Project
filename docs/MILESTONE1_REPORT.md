@@ -43,6 +43,8 @@ After cleaning there are 52,320 usable rows: 33,484 training, 8,372 validation, 
 
 ## 5. Classification baseline
 
+See [updated Task B results](CLASSIFICATION.md) for grouped splitting, model selection and testing.
+
 Target: `IsCanceled`.
 
 Prediction point: immediately after the booking is created. `ADR`, `DepositType`, and `ReservedRoomType` are known at that time and are retained. `ReservationStatus`, `ReservationStatusDate`, `AssignedRoomType`, `BookingChanges`, and `DaysInWaitingList` are excluded because they reveal the outcome or change later. `Agent` and `Company` are excluded from this first baseline because they are high-cardinality identifiers.

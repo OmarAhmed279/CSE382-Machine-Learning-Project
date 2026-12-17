@@ -18,9 +18,10 @@ See [docs/PROJECT_REVIEW.md](docs/PROJECT_REVIEW.md) for the full project review
 - Regression predicts `ADR` from information available when the booking is created.
 - Classification predicts `IsCanceled` when the booking is created.
 - Clustering groups bookings using booking-time attributes only. `IsCanceled` is used only after fitting to help interpret clusters.
-- Final supervised test partitions are created but are not evaluated in Milestone 1.
+- Final supervised test partitions were locked in Milestone 1; Milestone 2 adds evaluation on the locked test set through `python main.py evaluate`.
+- Saved clustering artifacts support out-of-sample assignment through `predict_cluster`: K-Means and GMM use native `predict`, while Agglomerative uses nearest-centroid assignment in the transformed feature space.
 
-See [docs/MILESTONE1_REPORT.md](docs/MILESTONE1_REPORT.md) for feature decisions, leakage risks, preliminary results, contributions, and the Milestone 2 plan.
+See [docs/MILESTONE1_REPORT.md](docs/MILESTONE1_REPORT.md) for the historical Milestone 1 report and [docs/PROJECT_REVIEW.md](docs/PROJECT_REVIEW.md) for the current whole-project review, verification results, and remaining gaps.
 
 ## Setup
 
@@ -60,7 +61,7 @@ Regression models: `linear_regression`, `hist_gradient_boosting`, `random_forest
 Classification models: `logistic_regression`, `decision_tree`, `xgboost`.
 Clustering algorithms: `kmeans`, `agglomerative`, `gmm`.
 
-Classification runs are stored under `outputs/classification/runs/<run_id>/` and artifacts under `artifacts/classification/<model>/`. `evaluate --task classification` and `predict --task classification` default to the latest matching run; pass `--run-id <id>` to select a specific run.
+Classification runs are stored under `outputs/classification/runs/<run_id>/` and artifacts under `artifacts/classification/<model>/`. `evaluate --task classification` and `predict --task classification` default to the latest matching run; pass `--run-id <id>` to select a specific run. Clustering artifacts are stored under `artifacts/clustering/<algorithm>/<variant>.joblib.gz`; `predict_cluster` supports K-Means, GMM, and Agglomerative (nearest-centroid fallback).
 
 `python main.py all` runs EDA, trains all supervised baselines, runs all clustering algorithms, and opens the dashboard automatically. Use `python main.py gui` when the outputs already exist and you only want to reopen the dashboard.
 
@@ -79,8 +80,12 @@ Results and figures are written to `outputs/`. Each command uses random seed 42 
 ## Current repository structure
 
 ```text
+artifacts/            # generated locally (not committed)
 data/H2.csv
-docs/MILESTONE1_REPORT.md
+docs/
+  MILESTONE1_REPORT.md
+  PROJECT_REVIEW.md
+gui/                  # static HTML/CSS/JS dashboard
 main.py
 outputs/
 src/
@@ -93,4 +98,4 @@ src/
   regression/
 ```
 
-Saved fitted artifacts and end-user inference are Milestone 2 work. Generated model artifacts must be available locally for the final discussion but excluded from the submitted ZIP.
+Generated fitted artifacts are saved locally under `artifacts/` and are intentionally excluded from Git; saved splits are written under `data/processed/splits/`. For the final university submission ZIP, leave out `.git`, `.venv`, and generated caches, but keep source, data, report, and outputs; artifacts should be available locally for the final discussion.

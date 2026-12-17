@@ -2,8 +2,9 @@
 
 **Review date:** 2026-12-17  
 **Reviewed main commit:** `1f9419c` (classification pipeline completed by zame)  
-**PR branch:** `m2-verification-fixes`  
-**Purpose:** verify the current project end-to-end, document fixes made in this PR, and list remaining risks/gaps before final submission.
+**Fixes merged:** PR #4 → `main` at `858a6f0`  
+**Follow-up on `main`:** Agglomerative out-of-sample inference fallback and documentation cleanup  
+**Purpose:** verify the current project end-to-end, document fixes made in PR #4, and list remaining risks/gaps before final submission.
 
 ---
 
@@ -19,11 +20,11 @@ The latest classification work on `main` added a complete three-model pipeline a
 4. `SGDRegressor` was not seeded, making repeated linear regression runs slightly non-deterministic.
 5. `scipy` was imported directly but missing from `pyproject.toml`.
 
-These are fixed in this PR. A high-priority data issue remains for the team: the new classification split uses `clean_common(load_h2(), False)`, which keeps 25,902 exact duplicate rows. Details and recommendations are in Section 4.
+These were fixed in PR #4 (merged to `main` as `858a6f0`). A high-priority data issue remains for the team: the new classification split uses `clean_common(load_h2(), False)`, which keeps 25,902 exact duplicate rows. Details and recommendations are in Section 4.
 
 ---
 
-## 2. Changes in this PR
+## 2. Changes in PR #4 (merged)
 
 | Area | Change |
 |---|---|
@@ -33,7 +34,9 @@ These are fixed in this PR. A high-priority data issue remains for the team: the
 | Dependencies | Added `scipy>=1.11` to `pyproject.toml`; refreshed `uv.lock` |
 | Docs | Updated README commands/models/run layout; fixed stale classification output path in `MILESTONE1_REPORT.md`; added this review |
 
-The classification pipeline implementation itself (three models, run folders, PCA/LDA comparison) was kept from `main`; this PR only fixes integration and workflow issues around it.
+The classification pipeline implementation itself (three models, run folders, PCA/LDA comparison) was kept from `main`; PR #4 only fixed integration and workflow issues around it.
+
+**Follow-up after merge:** `src/clustering/clustering.py` now stores centroid prototypes on Agglomerative artifacts and `predict_cluster()` assigns new bookings by nearest centroid in the transformed feature space. README, this review, and the clustering report were updated to match.
 
 ---
 
@@ -47,7 +50,8 @@ The classification pipeline implementation itself (three models, run folders, PC
 - `python main.py predict --task classification --model xgboost --variant baseline --input ...` — passes.
 - `python main.py compare-pca-lda --model logistic_regression` — passes and reproduces `pca_lda_comparison.json`.
 - `python main.py train --task regression --model linear_regression` — passes; repeated runs produce identical metrics files (deterministic).
-- Earlier verification on unchanged clustering code: `python main.py cluster --algorithm all` passes; K-Means/GMM inference and dendrogram outputs are present.
+- `python main.py cluster --algorithm agglomerative` — passes (tuned k=2, ward, Silhouette 0.2954); clustering metrics are unchanged.
+- `predict_cluster` verified for all three algorithms: K-Means and GMM use native `predict`; Agglomerative baseline and tuned artifacts assign new bookings through the nearest-centroid fallback.
 - All JSON outputs parse; `node --check gui/app.js` passes.
 
 ### Current baseline results
@@ -135,7 +139,7 @@ Classification writes timestamped runs under `outputs/classification/runs/<run_i
 
 ### Clustering
 - All tuned algorithms select k=2 (family vs non-family); silhouettes are modest (0.14–0.30), so segments are descriptive rather than sharply separated.
-- Agglomerative cannot assign new samples with scikit-learn's standard `predict`; no nearest-centroid inference fallback.
+- Agglomerative has no native scikit-learn `predict`; saved artifacts now store centroid prototypes and `predict_cluster()` assigns new bookings to the nearest centroid in transformed feature space. This fallback is an approximation and should be described as such in the report.
 - Sampling (5k Agglomerative, 20k GMM) is documented and appropriate but scores are not measured on the full data for those algorithms.
 
 ### Project-wide

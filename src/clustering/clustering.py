@@ -27,7 +27,7 @@ from scipy.cluster.hierarchy import dendrogram, linkage as scipy_linkage
 from sklearn.cluster import AgglomerativeClustering, KMeans
 from sklearn.compose import ColumnTransformer
 from sklearn.decomposition import PCA
-from sklearn.metrics import davies_bouldin_score, silhouette_score
+from sklearn.metrics import davies_bouldin_score, pairwise_distances, silhouette_score
 from sklearn.mixture import GaussianMixture
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -438,6 +438,15 @@ def _run_variant(
     counts = np.bincount(labels)
     counts = counts[counts > 0]
 
+    # AgglomerativeClustering has no native predict(); store centroid prototypes
+    # so saved pipelines can assign new bookings by nearest centroid.
+    if not hasattr(model, "predict"):
+        cluster_ids = np.unique(labels)
+        model.cluster_centers_ = np.vstack(
+            [fit_matrix[labels == cluster_id].mean(axis=0) for cluster_id in cluster_ids]
+        )
+        model.cluster_ids_ = cluster_ids
+
     metrics: dict[str, Any] = {
         "task": "clustering",
         "algorithm": spec.name,
@@ -573,7 +582,13 @@ def predict_cluster(
     algorithm: str = "kmeans",
     variant: str = "tuned",
 ) -> np.ndarray:
-    """Assign cluster labels using a saved preprocessing/model pipeline."""
+    """Assign cluster labels using a saved preprocessing/model pipeline.
+
+    K-Means and GMM use their native ``predict``. Agglomerative artifacts use
+    nearest-centroid assignment in the transformed feature space (the model
+    stores centroid prototypes at fit time because scikit-learn's hierarchical
+    estimator has no native ``predict``).
+    """
     if algorithm not in CLUSTERING_MODELS:
         raise ValueError(f"Unknown clustering algorithm: {algorithm}")
     artifact_path = _artifact_path(algorithm, variant)
@@ -584,12 +599,23 @@ def predict_cluster(
 
     pipeline = joblib.load(artifact_path)
     model = pipeline.named_steps["model"]
-    if not hasattr(model, "predict"):
-        raise ValueError(
-            f"The {algorithm}/{variant} artifact does not support out-of-sample prediction."
-        )
     features = _booking_features(input_data)
-    return pipeline.predict(features)
+
+    if hasattr(model, "predict"):
+        return pipeline.predict(features)
+
+    if hasattr(model, "cluster_centers_"):
+        transformed = pipeline.named_steps["preprocessor"].transform(features)
+        distances = pairwise_distances(transformed, np.asarray(model.cluster_centers_))
+        nearest = np.argmin(distances, axis=1)
+        cluster_ids = getattr(model, "cluster_ids_", None)
+        if cluster_ids is not None:
+            return np.asarray(cluster_ids)[nearest]
+        return nearest
+
+    raise ValueError(
+        f"The {algorithm}/{variant} artifact does not support out-of-sample prediction."
+    )
 
 
 # Backwards-compatible name used by main.py before the M2 refactor.

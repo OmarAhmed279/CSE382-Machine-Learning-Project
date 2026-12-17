@@ -1,5 +1,7 @@
 # Milestone 1 Progress Report
 
+> **Historical document:** This report records Milestone 1 results and decisions. See [PROJECT_REVIEW.md](PROJECT_REVIEW.md) for current Milestone 2 status, fixes, verification, and remaining gaps.
+
 ## 1. Dataset and repository status
 
 The project uses only `H2.csv` (City Hotel). The local file was checked byte-for-byte against the direct mirror in the specification and matches SHA-256 `6796F5B9B2B9E7281662B29730FC2880F8E614107D0D14D09BE2EDE1A6E605A4`. The loader verifies the expected 79,330 rows and all 31 source columns before any experiment runs. All commands use relative paths and random seed 42.

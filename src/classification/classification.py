@@ -118,6 +118,23 @@ def build_pipeline(estimator: BaseEstimator, reducer: BaseEstimator | None = Non
 def _timestamp() -> str:
     return datetime.now().strftime("%Y%m%d_%H%M%S")
 
+def create_run_dir(run_id: str | None = None) -> tuple[str, Path]:
+    resolved_id = run_id or _timestamp()
+    run_dir = PROJECT_ROOT / "outputs" / "classification" / "runs" / resolved_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+    return resolved_id, run_dir
+
+
+def get_run_metrics_path(
+    run_dir: Path,
+    model_name: str,
+    variant: str = "baseline",
+    mode: str = "train",
+) -> Path:
+    model_dir = run_dir / model_name
+    model_dir.mkdir(parents=True, exist_ok=True)
+    return model_dir / f"{variant}_{mode}_metrics.json"
+
 
 def get_artifact_path(model_name: str, variant: str = "baseline", run_id: str | None = None) -> Path:
     suffix = f"_{run_id}" if run_id else ""
@@ -134,20 +151,6 @@ def save_artifact(model: Pipeline, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, path)
 
-def get_metrics_path(
-    model_name: str,
-    variant: str = "baseline",
-    mode: str = "train",
-    run_id: str | None = None,
-) -> Path:
-    suffix = f"_{run_id}" if run_id else ""
-    return (
-        PROJECT_ROOT
-        / "outputs"
-        / "classification"
-        / model_name
-        / f"{variant}_{mode}_{suffix or 'latest'}_metrics.json"
-    )
 
 
 def save_metrics(metrics: dict, path: Path) -> None:
@@ -182,6 +185,7 @@ def _json_safe_params(params: dict) -> dict:
 def train_classification(model: str = "all") -> list[dict]:
     splits, features = load_classification_splits()
     results = []
+    run_id, run_dir = create_run_dir()
 
     for model_name in resolve_model_names(model):
         spec = CLASSIFICATION_MODELS[model_name]
@@ -191,7 +195,7 @@ def train_classification(model: str = "all") -> list[dict]:
         pipeline.fit(splits.X_train, splits.y_train)
         fit_seconds = perf_counter() - t0
 
-        artifact_path = get_artifact_path(model_name, "baseline")
+        artifact_path = get_artifact_path(model_name, "baseline", run_id=run_id)
         save_artifact(pipeline, artifact_path)
 
         val_preds = pipeline.predict(splits.X_val)
@@ -217,7 +221,7 @@ def train_classification(model: str = "all") -> list[dict]:
             "final_test_evaluated": False,
         }
 
-        metrics_path = get_metrics_path(model_name, variant="baseline", mode="train")
+        metrics_path = get_run_metrics_path(run_dir, model_name, variant="baseline", mode="train")
         save_metrics(metrics, metrics_path)
         print(json.dumps(metrics, indent=2))
         print(f"Saved {metrics_path}")
@@ -229,6 +233,7 @@ def train_classification(model: str = "all") -> list[dict]:
 def tune_classification(model: str = "all", cv: int = 3, n_iter: int = 15) -> list[dict]:
     splits, features = load_classification_splits()
     results = []
+    run_id, run_dir = create_run_dir()
 
     for model_name in resolve_model_names(model):
         spec = CLASSIFICATION_MODELS[model_name]
@@ -248,7 +253,7 @@ def tune_classification(model: str = "all", cv: int = 3, n_iter: int = 15) -> li
         tune_seconds = perf_counter() - t0
 
         best_pipeline = search.best_estimator_
-        artifact_path = get_artifact_path(model_name, "tuned")
+        artifact_path = get_artifact_path(model_name, "tuned", run_id=run_id)
         save_artifact(best_pipeline, artifact_path)
 
         val_preds = best_pipeline.predict(splits.X_val)
@@ -278,14 +283,13 @@ def tune_classification(model: str = "all", cv: int = 3, n_iter: int = 15) -> li
             "final_test_evaluated": False,
         }
 
-        metrics_path = get_metrics_path(model_name, variant="tuned", mode="tune")
+        metrics_path = get_run_metrics_path(run_dir, model_name, variant="tuned", mode="tune")
         save_metrics(metrics, metrics_path)
         print(json.dumps(metrics, indent=2))
         print(f"Saved {metrics_path}")
         results.append(metrics)
 
     return results
-
 
 def compare_pca_lda(
     lda_model: str = "logistic_regression",
@@ -378,12 +382,17 @@ def compare_pca_lda(
     return summary
 
 
-def evaluate_classification(model: str = "all", variant: str = "tuned") -> list[dict]:
+def evaluate_classification(
+    model: str = "all",
+    variant: str = "tuned",
+    source_run_id: str | None = None,
+) -> list[dict]:
     splits, features = load_classification_splits()
     results = []
+    run_id, run_dir = create_run_dir()
 
     for model_name in resolve_model_names(model):
-        artifact_path = get_artifact_path(model_name, variant)
+        artifact_path = get_artifact_path(model_name, variant, run_id=source_run_id)
         if not artifact_path.exists():
             raise FileNotFoundError(f"{artifact_path} does not exist")
 
@@ -410,7 +419,7 @@ def evaluate_classification(model: str = "all", variant: str = "tuned") -> list[
             "final_test_evaluated": True,
         }
 
-        metrics_path = get_metrics_path(model_name, variant=variant, mode="evaluate")
+        metrics_path = get_run_metrics_path(run_dir, model_name, variant=variant, mode="evaluate")
         save_metrics(metrics, metrics_path)
         print(json.dumps(metrics, indent=2))
         print(f"Saved {metrics_path}")
@@ -423,10 +432,11 @@ def predict_classification(
     input_data: pd.DataFrame,
     model: str = "xgboost",
     variant: str = "tuned",
+    run_id: str | None = None,
 ) -> dict:
-    artifact_path = get_artifact_path(model, variant)
+    artifact_path = get_artifact_path(model, variant, run_id=run_id)
     if not artifact_path.exists() and variant == "tuned":
-        artifact_path = get_artifact_path(model, "baseline")
+        artifact_path = get_artifact_path(model, "baseline", run_id=run_id)
     if not artifact_path.exists():
         raise FileNotFoundError(f"{artifact_path} does not exist")
 

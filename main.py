@@ -34,6 +34,10 @@ def launch_gui() -> None:
     gui_path = PROJECT_ROOT / "gui" / "index.html"
     if not gui_path.exists():
         raise FileNotFoundError(f"GUI was not found at {gui_path}")
+    # Refresh the offline snapshot so file:// views show current outputs.
+    from src.dashboard_data import write_snapshot
+
+    write_snapshot()
     print(f"Opening dashboard: {gui_path}")
     if not webbrowser.open_new_tab(gui_path.as_uri()):
         print("The browser did not open automatically. Open gui/index.html manually.")

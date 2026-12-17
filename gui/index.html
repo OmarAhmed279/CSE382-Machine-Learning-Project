@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="data:,"><title>City ML — Hotel booking intelligence</title>
+  <link rel="icon" href="data:,"><title>City ML - Hotel booking intelligence</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,6 +16,7 @@
 
       <nav aria-label="Dashboard navigation">
         <button class="nav-button active" data-view="overview">Overview</button>
+        <button class="nav-button" data-view="dataset">Dataset</button>
         <button class="nav-button" data-view="regression">Regression</button>
         <button class="nav-button" data-view="classification">Classification</button>
         <button class="nav-button" data-view="clustering">Clustering</button>
@@ -24,7 +25,7 @@
 
       <div class="top-actions">
         <span class="shortcut">Ctrl + Shift + M</span>
-        <button class="run-button" data-view-link="overview">City ML <kbd>↵</kbd></button>
+        <button class="run-button" data-view-link="overview">City ML <kbd>?</kbd></button>
       </div>
     </header>
 
@@ -33,32 +34,32 @@
         <div class="hero grid-cell nodes">
           <p class="kicker">CSE382 / END-TO-END MACHINE LEARNING</p>
           <h1>Hotel booking intelligence,<br><em>built for the full pipeline.</em></h1>
-          <p class="hero-copy">One verified dataset. Three machine-learning tasks. Explore the original benchmarks and the final cancellation model.</p>
+          <p class="hero-copy">One verified dataset. Three machine-learning tasks. Explore the current results, inspect tuning, and run saved-model predictions.</p>
           <div class="hero-actions">
-            <button class="primary-action" data-view-link="regression">Explore the models <span>→</span></button>
-            <span class="status-line"><i></i> classification results available</span>
+            <button class="primary-action" data-view-link="regression">Explore the models <span>&rarr;</span></button>
+            <span class="status-line"><i id="overview-status-dot"></i><span id="overview-status-text">loading dashboard</span></span>
           </div>
         </div>
 
         <div class="stat-strip nodes">
-          <div><span>ROWS</span><strong>79,330</strong><small>City Hotel bookings</small></div>
-          <div><span>VARIABLES</span><strong>31</strong><small>original source labels</small></div>
-          <div><span>TASKS</span><strong>03</strong><small>regression / class / cluster</small></div>
-          <div><span>TASK B</span><strong class="amber">TEST</strong><small>after model selection</small></div>
+          <div><span>ROWS</span><strong id="overview-rows">&mdash;</strong><small>City Hotel bookings</small></div>
+          <div><span>VARIABLES</span><strong id="overview-cols">&mdash;</strong><small>original source labels</small></div>
+          <div><span>DUPLICATE ROWS</span><strong id="overview-dupes">&mdash;</strong><small>raw H2 rows</small></div>
+          <div><span>CANCELLATION RATE</span><strong class="amber" id="overview-cancel">&mdash;</strong><small>raw target balance</small></div>
         </div>
 
         <div class="stage grid-cell nodes">
           <div class="section-copy">
             <span class="section-index">01</span>
             <h2>Everything in one<br>clean workspace.</h2>
-            <p>The dataset audit, split strategy, baseline results, and leakage decisions stay visible instead of being buried across separate scripts.</p>
+            <p>The dataset audit, split strategy, baseline and tuned results, tuning details, and leakage decisions stay visible instead of being buried across separate scripts.</p>
           </div>
 
           <div class="editor-window">
             <div class="editor-titlebar">
               <div class="editor-brand"><span class="mini-mark"></span> city-ml</div>
               <div class="editor-command">Search results <kbd>Ctrl K</kbd></div>
-              <div class="window-tools">— □ ×</div>
+              <div class="window-tools">- ? x</div>
             </div>
             <div class="editor-tabs">
               <span class="active">benchmarks.md</span>
@@ -68,13 +69,13 @@
             <div class="editor-body">
               <aside class="file-tree">
                 <p>PROJECT</p>
-                <span>⌄ data</span>
+                <span>? data</span>
                 <span class="file">H2.csv</span>
-                <span>⌄ src</span>
+                <span>? src</span>
                 <span class="file blue">regression.py</span>
                 <span class="file purple">classification.py</span>
                 <span class="file green">clustering.py</span>
-                <span>⌄ outputs</span>
+                <span>? outputs</span>
                 <span class="file">metrics.json</span>
                 <span class="file">plots/</span>
               </aside>
@@ -84,21 +85,28 @@
                 <div class="line"><b>02</b><code><span class="pink">dataset</span> = <span class="yellow">"H2.csv"</span></code></div>
                 <div class="line"><b>03</b><code><span class="pink">random_seed</span> = <span class="cyan">42</span></code></div>
                 <div class="line"><b>04</b><code></code></div>
-                <div class="line"><b>05</b><code><span class="comment"># validation results</span></code></div>
-                <div class="line"><b>06</b><code>regression.r2 = <span class="green-text">0.6867</span></code></div>
-                <div class="line"><b>07</b><code>classification.auc = <span class="green-text"><span id="auc"></span></span></code></div>
-                <div class="line"><b>08</b><code>clustering.silhouette = <span class="green-text">0.1153</span></code></div>
+                <div class="line"><b>05</b><code><span class="comment"># validation / test results</span></code></div>
+                <div class="line"><b>06</b><code>regression.r2 = <span class="green-text" id="overview-reg-r2">&mdash;</span></code></div>
+                <div class="line"><b>07</b><code>classification.auc = <span class="green-text" id="overview-cls-auc">&mdash;</span></code></div>
+                <div class="line"><b>08</b><code>clustering.silhouette = <span class="green-text" id="overview-clu-sil">&mdash;</span></code></div>
                 <div class="line"><b>09</b><code></code></div>
-                <div class="line"><b>10</b><code>final_test = <span class="amber-text">"TASK B SCORED"</span></code></div>
+                <div class="line"><b>10</b><code>classification_winner = <span class="amber-text" id="overview-cls-model">&mdash;</span></code></div>
+                <div class="line"><b>11</b><code>regression_leader = <span class="amber-text" id="overview-reg-model">&mdash;</span></code></div>
+                <div class="line"><b>12</b><code>clustering_leader = <span class="amber-text" id="overview-clu-model">&mdash;</span></code></div>
               </div>
 
               <aside class="inspector">
                 <p>RUN SUMMARY</p>
-                <dl><dt>Schema</dt><dd>passed</dd><dt>EDA</dt><dd>passed</dd><dt>Baselines</dt><dd>3 / 3</dd><dt>Leakage</dt><dd>checked</dd></dl>
+                <dl>
+                  <dt>Schema</dt><dd id="overview-schema">checked</dd>
+                  <dt>Split rows</dt><dd id="overview-split">&mdash;</dd>
+                  <dt>Baselines</dt><dd id="overview-baselines">&mdash;</dd>
+                  <dt>Leakage</dt><dd id="overview-leakage">audited</dd>
+                </dl>
                 <div class="tiny-chart"><i style="--h:34%"></i><i style="--h:48%"></i><i style="--h:42%"></i><i style="--h:67%"></i><i style="--h:58%"></i><i style="--h:82%"></i><i style="--h:75%"></i><i style="--h:91%"></i></div>
               </aside>
             </div>
-            <div class="editor-status"><span>● City ML</span><span>Python 3.11+ &nbsp; UTF-8 &nbsp; seed: 42</span></div>
+            <div class="editor-status"><span>? City ML</span><span>Python 3.11+ &nbsp; UTF-8 &nbsp; seed: 42</span></div>
           </div>
         </div>
 
@@ -108,31 +116,83 @@
         </div>
       </section>
 
+      <section id="dataset" class="view">
+        <div class="view-intro grid-cell nodes">
+          <p class="kicker">DATASET / H2 CITY HOTEL</p>
+          <h1>Understand the data,<br><em>before the models.</em></h1>
+          <p id="dataset-lead">Loading dataset audit...</p>
+        </div>
+        <div class="result-grid" id="dataset-cards"></div>
+        <div class="panel-section">
+          <div class="panel-grid">
+            <article class="panel">
+              <h3>Raw missing values</h3>
+              <div id="dataset-missing"></div>
+            </article>
+            <article class="panel">
+              <h3>Cleaning and split audit</h3>
+              <div id="dataset-clean-audit"></div>
+            </article>
+            <article class="panel panel-wide">
+              <h3>Numeric summary</h3>
+              <div id="dataset-numeric"></div>
+            </article>
+            <article class="panel">
+              <h3>Category cardinality</h3>
+              <div id="dataset-cardinality"></div>
+            </article>
+            <article class="panel">
+              <h3>EDA overview plot</h3>
+              <div id="dataset-plot"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section id="regression" class="view">
         <div class="view-intro grid-cell nodes">
-          <p class="kicker">TASK A / REGRESSION · M1 SNAPSHOT</p>
+          <p class="kicker">TASK A / REGRESSION</p>
           <h1>Predicting the rate,<br><em>without seeing the future.</em></h1>
-          <p>Linear Regression is the first benchmark for ADR. Every metric below comes from validation data—not the locked final test.</p>
+          <p id="regression-lead">Loading regression comparison...</p>
         </div>
-        <div class="result-grid nodes">
-          <article><span>MAE</span><strong>16.00</strong><small>average absolute error</small></article>
-          <article><span>MSE</span><strong>484.58</strong><small>squared error</small></article>
-          <article><span>RMSE</span><strong>22.01</strong><small>same unit as ADR</small></article>
-          <article class="featured"><span>R²</span><strong>0.6867</strong><small>validation score</small></article>
+        <div class="result-grid" id="regression-cards"></div>
+        <div class="panel-section">
+          <div class="panel-heading">
+            <h2>Baseline vs tuned validation results</h2>
+            <p>Metrics come from validation rows saved under outputs/regression. CV RMSE is derived from the search's negative MSE.</p>
+          </div>
+          <div id="regression-table"></div>
+          <div class="panel-grid">
+            <article class="panel">
+              <h3>Tuning results</h3>
+              <div id="regression-tuning"></div>
+            </article>
+            <article class="panel">
+              <h3>Locked-test evaluation</h3>
+              <div id="regression-test"></div>
+            </article>
+          </div>
         </div>
-        <div class="stage split-stage grid-cell nodes">
-          <div class="section-copy"><span class="section-index">A</span><h2>A split we can defend.</h2><p>Data-dependent preprocessing is fitted on training rows only. Validation selects the model. The final test waits for M2.</p></div>
-          <div class="terminal-panel">
-            <div class="terminal-head"><span>adr_baseline — split</span><span>+</span></div>
-            <pre><span class="muted">$</span> python main.py train --task regression
-
-rows_after_cleaning  <b>52,320</b>
-train                <b>33,484</b>  <i>64%</i>
-validation            <b>8,372</b>  <i>16%</i>
-final_test            <b>10,464</b>  <mark>LOCKED</mark>
-
-pipeline             <span class="ok">✓ fitted on train only</span>
-result               <span class="ok">✓ outputs saved</span></pre>
+        <div class="stage split-stage">
+          <div class="section-copy">
+            <span class="section-index">A</span>
+            <h2>ADR prediction from a saved pipeline.</h2>
+            <p>Enter booking-time information below. The local server loads the selected saved regression artifact; it does not retrain. Run <code>python main.py gui --serve</code> to enable live predictions.</p>
+            <p id="regression-live-status" class="muted-text"></p>
+          </div>
+          <div class="form-panel">
+            <div class="terminal-head"><span>adr_prediction - saved artifact</span><span>POST /api/predict/regression</span></div>
+            <form id="regression-form">
+              <div class="form-body">
+                <div class="form-toolbar">
+                  <div class="field"><label for="regression-model">Model</label><select id="regression-model" name="model"></select></div>
+                  <div class="field"><label for="regression-variant">Variant</label><select id="regression-variant" name="variant"></select></div>
+                  <button class="prediction-button" type="submit" id="regression-submit">Predict ADR</button>
+                </div>
+                <div id="regression-fields" class="form-grid"></div>
+                <div id="regression-answer" class="prediction-result" aria-live="polite"></div>
+              </div>
+            </form>
           </div>
         </div>
       </section>
@@ -141,45 +201,102 @@ result               <span class="ok">✓ outputs saved</span></pre>
         <div class="view-intro grid-cell nodes">
           <p class="kicker">TASK B / CLASSIFICATION</p>
           <h1>Will the booking stay,<br><em>or disappear?</em></h1>
-          <p id="model-label">Cancellation at booking creation</p>
+          <p id="classification-lead">Loading classification results...</p>
         </div>
-        <div class="result-grid five nodes" id="scores"></div>
+        <div class="result-grid five" id="classification-scores"></div>
+        <div class="panel-section">
+          <div class="panel-heading">
+            <h2>Validation model comparison</h2>
+            <p id="classification-selected"></p>
+          </div>
+          <div id="classification-validation-table"></div>
+          <div class="panel-grid">
+            <article class="panel panel-wide">
+              <h3>Tuning results</h3>
+              <div id="classification-tuning"></div>
+            </article>
+            <article class="panel">
+              <h3>Frozen test comparison</h3>
+              <div id="classification-test-table"></div>
+            </article>
+            <article class="panel">
+              <h3>PCA / LDA comparison</h3>
+              <div id="classification-reduction-table"></div>
+            </article>
+          </div>
+        </div>
         <div class="stage grid-cell nodes">
           <div class="section-copy"><span class="section-index">B</span><h2>Cancellation risk</h2>
-            <p id="csv-help">Run python main.py gui --serve for live predictions.</p>
+            <p id="csv-help">Run <code>python main.py gui --serve</code> for live predictions.</p>
             <input id="csv" type="file" accept=".csv" hidden aria-label="Booking CSV">
-            <p id="answer" aria-live="polite"></p>
+            <p id="csv-answer" class="prediction-result" aria-live="polite"></p>
           </div>
           <div class="matrix-window">
             <div class="window-label" id="split"></div>
-            <div class="matrix-grid"><span></span><b>PRED. KEPT</b><b>PRED. CANCELED</b><b>ACTUAL KEPT</b><strong></strong><strong></strong><b>ACTUAL CANCELED</b><strong></strong><strong class="focus"></strong></div>
+            <div class="matrix-grid" id="classification-matrix"><span></span><b>PRED. KEPT</b><b>PRED. CANCELED</b><b>ACTUAL KEPT</b><strong></strong><strong></strong><b>ACTUAL CANCELED</b><strong></strong><strong class="focus"></strong></div>
             <div class="window-label">Validation F1 by model</div>
             <div id="comparison"></div>
           </div>
+        </div>
+        <div class="panel-section">
+          <div class="panel-heading">
+            <h2>Live cancellation prediction</h2>
+            <p>Enter one booking below or upload a CSV with up to 100 bookings. The server loads the saved classification pipeline and returns P(IsCanceled = 1).</p>
+          </div>
+          <div class="form-panel">
+            <div class="terminal-head"><span>cancellation_prediction - saved artifact</span><span>POST /api/predict/classification</span></div>
+            <form id="classification-form">
+              <div class="form-body">
+                <div class="form-toolbar">
+                  <div class="field"><label for="classification-model">Model</label><select id="classification-model" name="model"></select></div>
+                  <div class="field"><label for="classification-variant">Variant</label><select id="classification-variant" name="variant"></select></div>
+                  <button class="prediction-button" type="submit" id="classification-submit">Predict cancellation</button>
+                </div>
+                <div id="classification-fields" class="form-grid"></div>
+                <div id="classification-answer" class="prediction-result" aria-live="polite"></div>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="panel-section">
+          <div class="panel-heading"><h2>Evaluation figures</h2></div>
+          <div id="classification-plots" class="plot-grid"></div>
         </div>
       </section>
 
       <section id="clustering" class="view">
         <div class="view-intro grid-cell nodes">
-          <p class="kicker">TASK C / UNSUPERVISED · M1 SNAPSHOT</p>
+          <p class="kicker">TASK C / UNSUPERVISED</p>
           <h1>Patterns first.<br><em>Labels never.</em></h1>
-          <p>K-Means groups bookings from booking-time attributes. Cancellation is attached afterward only to interpret what the clusters mean.</p>
+          <p id="clustering-lead">Loading clustering comparison...</p>
         </div>
-        <div class="result-grid nodes">
-          <article><span>BASELINE K</span><strong>08</strong><small>default comparison</small></article>
-          <article><span>ROWS</span><strong>53,043</strong><small>clean records</small></article>
-          <article><span>SILHOUETTE</span><strong>0.115</strong><small>higher is better</small></article>
-          <article class="featured"><span>DAVIES–BOULDIN</span><strong>1.996</strong><small>lower is better</small></article>
-        </div>
-        <div class="stage grid-cell nodes">
-          <div class="section-copy"><span class="section-index">C</span><h2>Weak separation is still a result.</h2><p>The baseline does not hide the low silhouette. It gives M2 a clear reason to tune k and compare GMM, DBSCAN, and hierarchical clustering.</p></div>
-          <div class="cluster-console">
-            <div class="terminal-head"><span>cluster diagnostics</span><span>k = 8</span></div>
-            <div class="diagnostic"><span>Silhouette</span><i><b style="--w:23%"></b></i><em>0.115</em></div>
-            <div class="diagnostic"><span>DB quality</span><i><b class="purple-bar" style="--w:61%"></b></i><em>1.996</em></div>
-            <div class="diagnostic"><span>Outcome leakage</span><i><b class="green-bar" style="--w:100%"></b></i><em>none</em></div>
-            <p class="console-note">next: k sweep → agglomerative → DBSCAN / GMM</p>
+        <div class="result-grid" id="clustering-cards"></div>
+        <div class="panel-section">
+          <div class="panel-heading">
+            <h2>Baseline vs tuned clustering</h2>
+            <p>Selection maximizes Silhouette and rejects tiny clusters below the minimum-share threshold. Cancellation is attached only afterward for interpretation.</p>
           </div>
+          <div id="clustering-table"></div>
+          <div class="panel-grid">
+            <article class="panel">
+              <h3>Tuning results</h3>
+              <div id="clustering-tuning"></div>
+            </article>
+            <article class="panel">
+              <h3>Cluster profiles</h3>
+              <div class="form-toolbar compact">
+                <div class="field"><label for="clustering-profile-algorithm">Algorithm</label><select id="clustering-profile-algorithm"></select></div>
+              </div>
+              <div id="clustering-profiles"></div>
+            </article>
+          </div>
+        </div>
+        <div class="panel-section">
+          <div class="panel-heading">
+            <h2>Cluster plots</h2>
+            <p>Selection curves, PCA projections, and the hierarchical dendrogram.</p>
+          </div>
+          <div id="clustering-plots" class="plot-grid"></div>
         </div>
       </section>
 
@@ -190,15 +307,19 @@ result               <span class="ok">✓ outputs saved</span></pre>
           <p>Every task has a stated prediction point and a reason for what is included, excluded, fitted, and locked.</p>
         </div>
         <div class="audit-grid nodes">
-          <article><span>01 / REGRESSION</span><h3>ADR stays the target.</h3><p>Cancellation, final status, assigned room, booking changes, and waiting-list days are excluded.</p><footer>train-only preprocessing <b>✓</b></footer></article>
-          <article><span>02 / CLASSIFICATION</span><h3>No answer in the inputs.</h3><p>Status and status date are removed. The one-hot encoder never sees held-out categories during fitting.</p><footer>booking-time features <b>✓</b></footer></article>
-          <article><span>03 / CLUSTERING</span><h3>Outcome comes afterward.</h3><p>Clusters are created without cancellation labels. Outcome rates are post-hoc interpretation only.</p><footer>unsupervised fitting <b>✓</b></footer></article>
+          <article><span>01 / REGRESSION</span><h3>ADR stays the target.</h3><p>Cancellation, final status, assigned room, booking changes, and waiting-list days are excluded.</p><footer>train-only preprocessing <b>&#10003;</b></footer></article>
+          <article><span>02 / CLASSIFICATION</span><h3>No answer in the inputs.</h3><p>Status and status date are removed. Grouped splits prevent identical predictor vectors crossing partitions.</p><footer>booking-time features <b>&#10003;</b></footer></article>
+          <article><span>03 / CLUSTERING</span><h3>Outcome comes afterward.</h3><p>Clusters are created without cancellation labels. Outcome rates are post-hoc interpretation only.</p><footer>unsupervised fitting <b>&#10003;</b></footer></article>
+        </div>
+        <div class="panel-section">
+          <div class="panel-heading"><h2>Classification cleaning and split audit</h2></div>
+          <div id="audit-details"></div>
         </div>
         <div class="lock-banner nodes"><span>FINAL TEST POLICY</span><strong>One evaluation after model selection.</strong><mark>SELECT FIRST</mark></div>
       </section>
     </main>
 
-    <footer class="site-footer frame nodes"><span>City Hotel ML / CSE382</span><span>made by sai :)</span><span>seed 42 · H2 only</span></footer>
+    <footer class="site-footer frame nodes"><span>City Hotel ML / CSE382</span><span>made by sai :)</span><span>seed 42 &middot; H2 only</span></footer>
   </div>
   <script src="results.js"></script>
   <script src="app.js"></script>

@@ -12,6 +12,7 @@ from src.classification.classification import (
     OUT, PROJECT_ROOT, available_models, load_classification_splits,
     get_artifact_path, compute_metrics, save_metrics,
 )
+from src.dashboard_data import write_snapshot
 
 
 def selected():
@@ -55,6 +56,7 @@ def summarize(final=False):
         for bars in ax.containers:
             ax.bar_label(bars, fmt="%.3f", padding=2)
         save_plot(ax.figure, path)
+    write_snapshot()
     return choice
 
 
@@ -91,7 +93,6 @@ def score_test(table, choice):
     for picture, path in [(fig,"confusion_matrix"),(roc,"roc_curve"),(pr,"precision_recall_curve")]:
         save_plot(picture,path)
     pd.DataFrame(results).to_csv(OUT/"final_test_comparison.csv",index=False)
-    payload = dict(winner=winner, rows=len(y), validation=table[["model","variant","f1"]].to_dict("records"))
-    (PROJECT_ROOT/"gui"/"results.js").write_text("window.report = "+json.dumps(payload)+";\n")
+    write_snapshot()
     print(json.dumps(winner, indent=2))
     return winner

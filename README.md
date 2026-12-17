@@ -54,7 +54,7 @@ python main.py predict --task regression --model linear_regression --variant tun
 python main.py gui --serve
 ```
 
-Open Classification and choose sample_booking.csv. The local server accepts 1–100 records up to 100 KB. Stop with Ctrl+C. For an offline results view, run `python main.py gui`. Regression and clustering panels preserve historical benchmarks. Current runs write to outputs/regression and outputs/clustering. The sample includes extra columns for regression. Task B ignores them and requires the 19 headers listed in its training JSON.
+Open the dashboard to explore dataset audits, regression, classification and clustering results from the current files under outputs/. Regression and classification forms and CSV upload (1-100 records up to 100 KB) call saved pipelines through the loopback server; stop with Ctrl+C. For an offline results view, run `python main.py gui` (it refreshes gui/results.js from outputs/). The sample includes extra columns for regression; Task B ignores them and requires the 19 headers listed in its training JSON. If a saved artifact is missing, run the corresponding training/tuning command first or choose a model/variant marked ready in the dashboard.
 
 ## Rebuild Task B
 
@@ -88,4 +88,4 @@ python main.py tune --task regression --model linear_regression --cv 5 --n-iter 
 python main.py cluster --algorithm all
 ```
 
-Use --model all on the regression tuning command to run the full team search. Evaluate regression only after that task's selection. The existing `python main.py all` runs EDA, supervised baselines, clustering and the static dashboard. Use the separate Task B sequence for tuning and reporting. Keep artifacts/, data/processed/, environment folders, caches and package metadata out of the submission. The repository link and team credits above come from the original export.
+Use --model all on the regression tuning command to run the full team search. Evaluate regression only after that task's selection. The existing `python main.py all` runs EDA, supervised baselines, clustering and opens the dashboard snapshot. Use the separate Task B sequence for tuning and reporting. The dashboard snapshot is also refreshed automatically after reporting finalize and whenever `python main.py gui` or `gui --serve` starts. Keep artifacts/, data/processed/, environment folders, caches and package metadata out of the submission. The repository link and team credits above come from the original export.

@@ -47,7 +47,7 @@ Prediction point: immediately after the booking is created. `ADR`, `DepositType`
 
 Baseline model: Logistic Regression. It uses the same train-only preprocessing design as regression. Reported metrics include accuracy, precision, recall, F1, ROC-AUC, and a confusion matrix.
 
-After cleaning there are 53,043 usable rows: 33,947 training, 8,487 validation, and 10,609 locked final-test rows. Validation results are accuracy 0.7661, precision 0.6633, recall 0.4581, F1 0.5419, and ROC-AUC 0.8089. The confusion matrix is `[[5328, 596], [1389, 1174]]`. The reproducible metrics are stored in `outputs/classification_baseline_metrics.json`.
+After cleaning there are 53,043 usable rows: 33,947 training, 8,487 validation, and 10,609 locked final-test rows. Validation results are accuracy 0.7661, precision 0.6633, recall 0.4581, F1 0.5419, and ROC-AUC 0.8089. The confusion matrix is `[[5328, 596], [1389, 1174]]`. The reproducible metrics are stored in `outputs/classification/classification_baseline_metrics.json`.
 
 ## 6. Clustering baseline
 

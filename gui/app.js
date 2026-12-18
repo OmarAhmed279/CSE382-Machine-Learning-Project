@@ -30,6 +30,8 @@ const PROFILE_PERCENT_FIELDS = new Set([
 ]);
 
 let DASHBOARD = null;
+let TESTCASE_HISTORY = [];
+let TESTCASE_CASE_ID = 1;
 
 function byId(id) {
   return document.getElementById(id);
@@ -1048,6 +1050,262 @@ function setupClassificationForm(data) {
   };
 }
 
+function setupModelVariantSelects(combos, preferred, modelSelect, variantSelect) {
+  const models = [...new Set(combos.map((combo) => combo.model))];
+  const syncVariants = (preferredVariant = variantSelect.value) => {
+    const model = modelSelect.value;
+    const variants = combos.filter((combo) => combo.model === model);
+    setSelectOptions(
+      variantSelect,
+      variants.map((combo) => ({
+        value: combo.variant,
+        label: `${combo.variant}${combo.artifact_exists ? "" : " (not trained)"}`,
+      })),
+      preferredVariant
+    );
+  };
+  if (preferred) {
+    setSelectOptions(
+      modelSelect,
+      models.map((model) => ({ value: model, label: title(model) })),
+      preferred.model
+    );
+    modelSelect.onchange = () => syncVariants();
+    syncVariants(preferred.variant);
+  } else {
+    setSelectOptions(modelSelect, [], "");
+    setSelectOptions(variantSelect, [], "");
+  }
+}
+
+function renderTestcaseHistory() {
+  renderTable(
+    byId("testcase-history"),
+    [
+      { key: "id", label: "Case", numeric: true },
+      { key: "LeadTime", label: "Lead time", numeric: true },
+      { key: "MarketSegment", label: "Market segment" },
+      { key: "ADR", label: "Predicted ADR", numeric: true, format: (value) => fmt(value, 2) },
+      { key: "Prediction", label: "Cancellation" },
+      { key: "CancellationProbability", label: "Cancel prob.", numeric: true, format: (value) => fmtPct(value, 2) },
+      { key: "models", label: "Models" },
+    ],
+    TESTCASE_HISTORY,
+    { empty: "No live test cases have been run yet. Fill the form above and click Run live prediction." }
+  );
+}
+
+function renderTestcaseBatch(rows) {
+  renderTable(
+    byId("testcase-batch-results"),
+    [
+      { key: "row", label: "Row", numeric: true },
+      { key: "ADR", label: "Predicted ADR", numeric: true, format: (value) => fmt(value, 2) },
+      { key: "Prediction", label: "Cancellation" },
+      { key: "CancellationProbability", label: "Cancel prob.", numeric: true, format: (value) => fmtPct(value, 2) },
+    ],
+    rows,
+    { empty: "No batch predictions yet. Upload a CSV above to run the saved pipelines." }
+  );
+}
+
+function resetTestcaseCards() {
+  setText("testcase-regression-value", "—");
+  setText("testcase-regression-note", "—");
+  setText("testcase-classification-value", "—");
+  setText("testcase-classification-note", "—");
+}
+
+function setupTestcasesPage(data) {
+  const fieldSets = data.field_sets || {};
+  const regCombos = regressionCombos(data.regression || {});
+  const clsCombos = classificationCombos(data.classification || {});
+  const regLeader = data.regression?.leader;
+  const regPreferredKey = regLeader ? `${regLeader.model}::${regLeader.variant}` : "";
+  const regPreferred = regCombos.find((combo) => `${combo.model}::${combo.variant}` === regPreferredKey && combo.artifact_exists)
+    || regCombos.find((combo) => combo.artifact_exists)
+    || regCombos.find((combo) => `${combo.model}::${combo.variant}` === regPreferredKey)
+    || regCombos[0];
+  const selected = data.classification?.selected;
+  const clsPreferredKey = selected ? `${selected.model}::${selected.variant}` : "";
+  const clsPreferred = clsCombos.find((combo) => `${combo.model}::${combo.variant}` === clsPreferredKey && combo.artifact_exists)
+    || clsCombos.find((combo) => combo.artifact_exists)
+    || clsCombos.find((combo) => `${combo.model}::${combo.variant}` === clsPreferredKey)
+    || clsCombos[0];
+
+  const regModelSelect = byId("testcase-regression-model");
+  const regVariantSelect = byId("testcase-regression-variant");
+  const clsModelSelect = byId("testcase-classification-model");
+  const clsVariantSelect = byId("testcase-classification-variant");
+  setupModelVariantSelects(regCombos, regPreferred, regModelSelect, regVariantSelect);
+  setupModelVariantSelects(clsCombos, clsPreferred, clsModelSelect, clsVariantSelect);
+
+  const numericFields = [
+    ...new Set([
+      ...(fieldSets.regression_numeric || []),
+      ...(fieldSets.classification_numeric || []),
+    ]),
+  ];
+  const categoricalFields = [
+    ...new Set([
+      ...(fieldSets.regression_categorical || []),
+      ...(fieldSets.classification_categorical || []),
+    ]),
+  ];
+  const fieldsContainer = byId("testcase-fields");
+  const fillFields = () => {
+    buildFieldInputs(
+      fieldsContainer,
+      "testcase",
+      numericFields,
+      categoricalFields,
+      data.sample_booking || {}
+    );
+  };
+  fillFields();
+
+  const form = byId("testcase-form");
+  const submit = byId("testcase-submit");
+  const reset = byId("testcase-reset");
+  const clearHistory = byId("testcase-clear-history");
+  const status = byId("testcase-status");
+  const csv = byId("testcase-csv");
+  const csvStatus = byId("testcase-csv-status");
+  const resultsLead = byId("testcase-results-lead");
+
+  const resetResults = () => {
+    TESTCASE_HISTORY = [];
+    TESTCASE_CASE_ID = 1;
+    resetTestcaseCards();
+    renderTestcaseHistory();
+    renderTestcaseBatch([]);
+    csvStatus.textContent = "";
+    csvStatus.classList.remove("error");
+  };
+
+  if (!SERVER_RUNNING) {
+    submit.disabled = true;
+    csv.disabled = true;
+    csv.hidden = true;
+    setText("testcases-lead", "Offline snapshot: run `python main.py gui --serve` to enable live test-case predictions.");
+    setText("testcase-status", "Offline snapshot: run `python main.py gui --serve` to enable live test-case predictions.");
+    resultsLead.textContent = "Offline snapshot - live results require `python main.py gui --serve`.";
+    csvStatus.textContent = "Offline snapshot - batch predictions require `python main.py gui --serve`.";
+  } else {
+    submit.disabled = false;
+    csv.disabled = false;
+    csv.hidden = false;
+    setText("testcases-lead", "Enter booking-time information below to get an ADR prediction and a cancellation prediction from the saved models.");
+    setText("testcase-status", "Ready. Saved model pipelines are loaded only when you run a prediction.");
+    resultsLead.textContent = "Each prediction is returned by the loopback server and added to the results table below.";
+  }
+  renderTestcaseHistory();
+  renderTestcaseBatch([]);
+
+  reset.onclick = () => {
+    fillFields();
+    setText("testcase-status", SERVER_RUNNING
+      ? "Sample booking loaded. Ready to run a prediction."
+      : "Sample booking loaded. Start the GUI server for live predictions.");
+  };
+  clearHistory.onclick = () => {
+    resetResults();
+    setText("testcase-status", SERVER_RUNNING
+      ? "Live results cleared. Ready for another test case."
+      : "Live results cleared. Start the GUI server for live predictions.");
+  };
+
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (!SERVER_RUNNING) return;
+    submit.disabled = true;
+    status.classList.remove("error");
+    setText("testcase-status", "Running saved regression and classification pipelines...");
+    try {
+      const booking = collectBooking(byId("testcase-fields"), numericFields);
+      const response = await fetch("/api/predict/testcases", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          rows: [booking],
+          regression: { model: regModelSelect.value, variant: regVariantSelect.value },
+          classification: { model: clsModelSelect.value, variant: clsVariantSelect.value },
+        }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || `Request failed (${response.status})`);
+      const result = payload.rows?.[0];
+      if (!result) throw new Error("Unexpected response shape.");
+      const regression = payload.regression || {};
+      const classification = payload.classification || {};
+      setText("testcase-regression-value", fmt(result.ADR, 2));
+      setText(
+        "testcase-regression-note",
+        `${title(regression.model)} / ${regression.variant} - saved regression pipeline`
+      );
+      setText(
+        "testcase-classification-value",
+        `${result.Prediction ?? "—"} (${fmtPct(result.CancellationProbability, 2)})`
+      );
+      setText(
+        "testcase-classification-note",
+        `${title(classification.model)} / ${classification.variant} - saved classification pipeline`
+      );
+      TESTCASE_HISTORY.unshift({
+        id: TESTCASE_CASE_ID++,
+        LeadTime: booking.LeadTime,
+        MarketSegment: booking.MarketSegment,
+        ADR: result.ADR,
+        Prediction: result.Prediction,
+        CancellationProbability: result.CancellationProbability,
+        models: `${title(regression.model)}/${regression.variant} + ${title(classification.model)}/${classification.variant}`,
+      });
+      renderTestcaseHistory();
+      setText("testcase-status", "Live prediction complete. Saved pipelines were loaded without fitting.");
+    } catch (error) {
+      status.classList.add("error");
+      setText("testcase-status", `Prediction failed: ${error.message}`);
+    } finally {
+      submit.disabled = false;
+    }
+  };
+
+  csv.onchange = async () => {
+    if (!csv.files.length || !SERVER_RUNNING) return;
+    const file = csv.files[0];
+    csvStatus.classList.remove("error");
+    setText("testcase-csv-status", `Running batch predictions for ${file.name}...`);
+    try {
+      const params = new URLSearchParams({
+        reg_model: regModelSelect.value,
+        reg_variant: regVariantSelect.value,
+        cls_model: clsModelSelect.value,
+        cls_variant: clsVariantSelect.value,
+      });
+      const response = await fetch(`/api/predict/testcases/csv?${params.toString()}`, {
+        method: "POST",
+        body: file,
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || `Request failed (${response.status})`);
+      const rows = payload.rows || [];
+      renderTestcaseBatch(rows);
+      setText(
+        "testcase-csv-status",
+        `Predicted ${rows.length} booking${rows.length === 1 ? "" : "s"} with ` +
+          `${title(payload.regression?.model)} / ${payload.regression?.variant} and ` +
+          `${title(payload.classification?.model)} / ${payload.classification?.variant}.`
+      );
+    } catch (error) {
+      csvStatus.classList.add("error");
+      setText("testcase-csv-status", `Batch prediction failed: ${error.message}`);
+      renderTestcaseBatch([]);
+    } finally {
+      csv.value = "";
+    }
+  };
+}
+
 function renderAll(data) {
   renderOverview(data);
   renderDataset(data);
@@ -1057,6 +1315,7 @@ function renderAll(data) {
   renderAudit(data);
   setupRegressionForm(data);
   setupClassificationForm(data);
+  setupTestcasesPage(data);
 }
 
 async function init() {

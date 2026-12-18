@@ -19,6 +19,7 @@
         <button class="nav-button" data-view="dataset">Dataset</button>
         <button class="nav-button" data-view="regression">Regression</button>
         <button class="nav-button" data-view="classification">Classification</button>
+        <button class="nav-button" data-view="testcases">Test cases</button>
         <button class="nav-button" data-view="clustering">Clustering</button>
         <button class="nav-button" data-view="audit">Leakage audit</button>
       </nav>
@@ -261,6 +262,77 @@
         <div class="panel-section">
           <div class="panel-heading"><h2>Evaluation figures</h2></div>
           <div id="classification-plots" class="plot-grid"></div>
+        </div>
+      </section>
+
+      <section id="testcases" class="view">
+        <div class="view-intro grid-cell nodes">
+          <p class="kicker">LIVE DEMO / TEST CASES</p>
+          <h1>Enter a booking,<br><em>get both answers live.</em></h1>
+          <p id="testcases-lead">Enter booking-time information below to get an ADR prediction and a cancellation prediction from the saved models.</p>
+        </div>
+        <div class="panel-section">
+          <div class="panel-heading">
+            <h2>Test case inputs</h2>
+            <p>Fill the booking-time fields and choose any trained model variant. Both predictions load saved pipelines without retraining.</p>
+          </div>
+          <div class="form-panel">
+            <div class="terminal-head"><span>test_case - saved artifacts</span><span>POST /api/predict/testcases</span></div>
+            <form id="testcase-form">
+              <div class="form-body">
+                <div class="form-toolbar">
+                  <div class="field"><label for="testcase-regression-model">Regression model</label><select id="testcase-regression-model"></select></div>
+                  <div class="field"><label for="testcase-regression-variant">Regression variant</label><select id="testcase-regression-variant"></select></div>
+                  <div class="field"><label for="testcase-classification-model">Classification model</label><select id="testcase-classification-model"></select></div>
+                  <div class="field"><label for="testcase-classification-variant">Classification variant</label><select id="testcase-classification-variant"></select></div>
+                  <button class="prediction-button" type="submit" id="testcase-submit">Run live prediction</button>
+                  <button class="secondary-button" type="button" id="testcase-reset">Load sample booking</button>
+                </div>
+                <div id="testcase-fields" class="form-grid"></div>
+                <p id="testcase-status" class="muted-text" aria-live="polite"></p>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="panel-section">
+          <div class="panel-heading">
+            <h2>Live results</h2>
+            <p id="testcase-results-lead">Each prediction is returned by the loopback server and added to the results table below.</p>
+          </div>
+          <div class="testcase-result-grid" aria-live="polite">
+            <article class="result-tile featured" id="testcase-regression-card">
+              <span>PREDICTED ADR</span>
+              <strong id="testcase-regression-value">&mdash;</strong>
+              <small id="testcase-regression-note">&mdash;</small>
+            </article>
+            <article class="result-tile" id="testcase-classification-card">
+              <span>CANCELLATION PREDICTION</span>
+              <strong id="testcase-classification-value">&mdash;</strong>
+              <small id="testcase-classification-note">&mdash;</small>
+            </article>
+          </div>
+          <div class="testcase-history-head">
+            <h3>Saved test case results</h3>
+            <button class="secondary-button" type="button" id="testcase-clear-history">Clear results</button>
+          </div>
+          <div id="testcase-history"></div>
+        </div>
+        <div class="panel-section">
+          <div class="panel-heading">
+            <h2>Batch test cases</h2>
+            <p>Upload a CSV with 1-100 bookings (up to 100 KB) to run both saved models on every row and view the live results table.</p>
+          </div>
+          <div class="form-panel">
+            <div class="terminal-head"><span>batch_test_cases - saved artifacts</span><span>POST /api/predict/testcases/csv</span></div>
+            <div class="form-body">
+              <div class="form-toolbar">
+                <div class="field"><label for="testcase-csv">Booking CSV</label><input id="testcase-csv" type="file" accept=".csv" aria-label="Booking CSV"></div>
+                <p class="muted-text">The selected regression and classification models above are used for every row.</p>
+              </div>
+              <p id="testcase-csv-status" class="muted-text" aria-live="polite"></p>
+              <div id="testcase-batch-results"></div>
+            </div>
+          </div>
         </div>
       </section>
 

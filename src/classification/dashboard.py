@@ -14,7 +14,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import BytesIO
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 import pandas as pd
 
@@ -80,8 +80,16 @@ class Dashboard(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         if self.headers.get("Origin") != self.server.url:
             return self.send_error_json("Origin not allowed", 403)
-        path = urlparse(self.path).path
-        if path not in {"/predict", "/api/predict/classification", "/api/predict/regression"}:
+        parsed_url = urlparse(self.path)
+        path = parsed_url.path
+        query = parse_qs(parsed_url.query)
+        if path not in {
+            "/predict",
+            "/api/predict/classification",
+            "/api/predict/regression",
+            "/api/predict/testcases",
+            "/api/predict/testcases/csv",
+        }:
             return self.send_error_json("Unknown prediction endpoint", 404)
 
         try:
@@ -92,20 +100,29 @@ class Dashboard(BaseHTTPRequestHandler):
             return self.send_error_json("Request body is empty or too large", 413)
         body = self.rfile.read(size)
 
-        if path == "/predict":
+        if path in {"/predict", "/api/predict/testcases/csv"}:
             try:
                 data = pd.read_csv(BytesIO(body), compression=None)
                 if not 1 <= len(data) <= MAX_ROWS:
                     return self.send_error_json("Expected 1 to 100 bookings", 400)
-                choice = selected()
-                result = predict_classification(
-                    data, choice["model"], choice["variant"]
+                if path == "/predict":
+                    choice = selected()
+                    result = predict_classification(
+                        data, choice["model"], choice["variant"]
+                    )
+                    return self.send_json(json.loads(result.to_json(orient="records")))
+                return self._predict_testcases_rows(
+                    data,
+                    query.get("reg_model", ["linear_regression"])[0],
+                    query.get("reg_variant", ["tuned"])[0],
+                    query.get("cls_model", [None])[0],
+                    query.get("cls_variant", [None])[0],
                 )
-                return self.send_json(json.loads(result.to_json(orient="records")))
             except (
                 ValueError,
                 FileNotFoundError,
                 TypeError,
+                KeyError,
                 pd.errors.ParserError,
                 pd.errors.EmptyDataError,
             ) as error:
@@ -120,6 +137,8 @@ class Dashboard(BaseHTTPRequestHandler):
 
         if path == "/api/predict/classification":
             return self._predict_classification(payload)
+        if path == "/api/predict/testcases":
+            return self._predict_testcases(payload)
         return self._predict_regression(payload)
 
     def _predict_classification(self, payload: dict) -> None:
@@ -170,6 +189,81 @@ class Dashboard(BaseHTTPRequestHandler):
                     "model": model,
                     "variant": variant,
                     "predictions": [float(value) for value in predictions],
+                }
+            )
+        except (ValueError, FileNotFoundError, TypeError, KeyError) as error:
+            return self.send_error_json(str(error), 400)
+
+    def _predict_testcases(self, payload: dict) -> None:
+        rows = payload.get("rows")
+        if rows is None and isinstance(payload.get("booking"), dict):
+            rows = [payload["booking"]]
+        if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_ROWS:
+            return self.send_error_json("Expected 'rows' with 1 to 100 bookings", 400)
+        if not all(isinstance(row, dict) for row in rows):
+            return self.send_error_json("Each booking must be an object", 400)
+        regression = payload.get("regression") if isinstance(payload.get("regression"), dict) else {}
+        classification = (
+            payload.get("classification")
+            if isinstance(payload.get("classification"), dict)
+            else {}
+        )
+        return self._predict_testcases_rows(
+            pd.DataFrame(rows),
+            regression.get("model") or payload.get("regression_model") or "linear_regression",
+            regression.get("variant") or payload.get("regression_variant") or "tuned",
+            classification.get("model") or payload.get("classification_model"),
+            classification.get("variant") or payload.get("classification_variant"),
+        )
+
+    def _predict_testcases_rows(
+        self,
+        data: pd.DataFrame,
+        reg_model: str,
+        reg_variant: str,
+        cls_model: str | None = None,
+        cls_variant: str | None = None,
+    ) -> None:
+        try:
+            if not cls_model or not cls_variant:
+                choice = selected()
+                cls_model = cls_model or choice["model"]
+                cls_variant = cls_variant or choice["variant"]
+            if not regression_artifact_path(reg_model, reg_variant).exists():
+                return self.send_error_json(
+                    f"Saved regression artifact not found for {reg_model}/{reg_variant}. "
+                    f"Train it first with `python main.py tune --task regression --model {reg_model}` "
+                    "or choose another model/variant.",
+                    400,
+                )
+            reg_predictions = predict_regression(data, reg_model, reg_variant)
+            cls_result = predict_classification(data, cls_model, cls_variant)
+            cls_records = json.loads(cls_result.to_json(orient="records"))
+            rows = [
+                {
+                    "row": index,
+                    "ADR": float(adr),
+                    "IsCanceled": cls_row.get("IsCanceled"),
+                    "CancellationProbability": cls_row.get("CancellationProbability"),
+                    "Prediction": cls_row.get("Prediction"),
+                }
+                for index, (adr, cls_row) in enumerate(
+                    zip(reg_predictions, cls_records), start=1
+                )
+            ]
+            return self.send_json(
+                {
+                    "regression": {
+                        "model": reg_model,
+                        "variant": reg_variant,
+                        "predictions": [float(value) for value in reg_predictions],
+                    },
+                    "classification": {
+                        "model": cls_model,
+                        "variant": cls_variant,
+                        "predictions": cls_records,
+                    },
+                    "rows": rows,
                 }
             )
         except (ValueError, FileNotFoundError, TypeError, KeyError) as error:

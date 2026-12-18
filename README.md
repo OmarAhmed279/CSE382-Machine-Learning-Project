@@ -44,17 +44,47 @@ python main.py --help
 
 The project also includes pyproject.toml and uv.lock for uv sync --locked. The CLI uses paths relative to the project for data and outputs. The input CSV path is relative to your working directory.
 
-## Live demonstration
+## Start the GUI and use it
 
-For a fresh checkout, run the training sections below before inference. The first command loads the validation winner from outputs/classification/selected_model.json. The second uses the saved regression pipeline. No fitting occurs during prediction.
+The dashboard is a local web interface served only on `127.0.0.1`. It reads the saved tables and plots under `outputs/` and loads trained pipelines from `artifacts/`; it never trains models while serving requests.
+
+1. Set up the environment with the commands in [Local setup](#local-setup). Make sure the saved artifacts you want to use exist locally. From a fresh checkout, run the training commands in [Rebuild Task B](#rebuild-task-b) and [Team workflows](#team-workflows) first. If artifacts are already present, skip training. Missing variants are marked `(not trained)` in the GUI and the server rejects them with a helpful message.
+
+2. Start the live dashboard from the repository root:
+
+```powershell
+python main.py gui --serve
+```
+
+The terminal prints a URL such as `http://127.0.0.1:53000` and opens it in your default browser. Keep the terminal open while using the dashboard; press `Ctrl+C` to stop the server. The server uses a loopback-only port and serves only the dashboard files and images under `outputs/`.
+
+3. Use the navigation pages:
+
+- **Overview / Dataset**: project summary, dataset audit, missing values, cardinality, numeric summary and EDA plot.
+- **Regression**: baseline vs tuned ADR results, tuning details, locked-test results, and a live ADR form that loads the selected saved regression pipeline.
+- **Classification**: validation/test comparison, tuning details, PCA/LDA comparison, plots, a live cancellation form, and a CSV upload for classification-only batch predictions.
+- **Test cases**: a combined live demo page. Enter booking-time fields (sample values are pre-filled), choose any trained regression and classification model/variant, and click **Run live prediction** to receive both the predicted ADR and cancellation decision/probability. Each run is added to **Saved test case results**. **Load sample booking** restores the sample values, and **Clear results** clears the live table. Under **Batch test cases**, upload a CSV with 1-100 bookings (up to 100 KB) to run both saved models on every row and view the live results table. CSV uploads on this page use the regression and classification models currently selected above.
+- **Clustering**: baseline vs tuned clustering comparison, search candidates, cluster profile selector, PCA plots and dendrogram.
+- **Leakage audit**: cleaning and grouped split audit.
+
+4. For an offline results view without live prediction, run:
+
+```powershell
+python main.py gui
+```
+
+This refreshes `gui/results.js` from `outputs/` and opens `gui/index.html` in the browser. All saved result pages, tables and plots work offline; the live prediction forms and CSV uploads are disabled until you start the server with `python main.py gui --serve`.
+
+### CLI prediction examples
+
+The same saved artifacts can also be used without opening the browser:
 
 ```powershell
 python main.py predict --task classification --input sample_booking.csv
 python main.py predict --task regression --model linear_regression --variant tuned --input sample_booking.csv
-python main.py gui --serve
 ```
 
-Open the dashboard to explore dataset audits, regression, classification and clustering results from the current files under outputs/. Regression and classification forms and CSV upload (1-100 records up to 100 KB) call saved pipelines through the loopback server; stop with Ctrl+C. For an offline results view, run `python main.py gui` (it refreshes gui/results.js from outputs/). The sample includes extra columns for regression; Task B ignores them and requires the 19 headers listed in its training JSON. If a saved artifact is missing, run the corresponding training/tuning command first or choose a model/variant marked ready in the dashboard.
+The first command loads the validation winner from `outputs/classification/selected_model.json`. The second uses the saved regression pipeline. No fitting occurs during prediction. `sample_booking.csv` includes extra columns for regression; classification ignores them and requires the 19 headers listed in its training JSON. If a saved artifact is missing, run the corresponding training/tuning command first or choose a model/variant marked ready in the dashboard.
 
 ## Rebuild Task B
 

@@ -185,7 +185,7 @@ def main() -> None:
         )
         print(predictions.to_json(orient="records", indent=2))
     elif args.command == "gui" and args.serve:
-        from src.classification.dashboard import serve
+        from gui.dashboard import serve
 
         serve()
     elif args.command == "gui":

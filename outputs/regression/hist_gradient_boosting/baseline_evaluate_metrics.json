@@ -1,0 +1,41 @@
+{
+  "task": "regression",
+  "mode": "evaluate",
+  "model": "hist_gradient_boosting",
+  "variant": "baseline",
+  "random_state": 42,
+  "split_rows": {
+    "train": 33484,
+    "validation": 8372,
+    "test": 10464
+  },
+  "MAE": 11.90429095371982,
+  "MSE": 330.3232935262845,
+  "RMSE": 18.174798307719524,
+  "R2": 0.791030982531017,
+  "features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateWeekNumber",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "StaysInWeekNights",
+    "Adults",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "RequiredCarParkingSpaces",
+    "TotalOfSpecialRequests",
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "DepositType",
+    "CustomerType"
+  ],
+  "artifact_path": "artifacts/regression/hist_gradient_boosting/baseline.joblib.gz"
+}

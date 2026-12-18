@@ -4,6 +4,8 @@ City Hotel uses the bundled `data/H2.csv` for ADR regression, booking cancellati
 
 GitHub repository: https://github.com/OmarAhmed279/CSE382-Machine-Learning-Project
 
+**Submitted commit:** `cae8f64f0041d36764f32534d4a14757d252e607`
+
 > [Project review](docs/PROJECT_REVIEW.md) and [testing report](docs/TESTING.md) are historical notes from earlier verification runs; use the latest files under `outputs/` and [docs/CLASSIFICATION.md](docs/CLASSIFICATION.md) for current results.
 
 ## Team members

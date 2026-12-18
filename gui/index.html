@@ -242,7 +242,7 @@
         <div class="panel-section">
           <div class="panel-heading">
             <h2>Live cancellation prediction</h2>
-            <p>Enter one booking below or upload a CSV with up to 100 bookings. The server loads the saved classification pipeline and returns P(IsCanceled = 1).</p>
+            <p>Enter one booking below or upload a CSV with any number of bookings (up to 10 MiB). The server loads the saved classification pipeline and returns P(IsCanceled = 1).</p>
           </div>
           <div class="form-panel">
             <div class="terminal-head"><span>cancellation_prediction - saved artifact</span><span>POST /api/predict/classification</span></div>
@@ -320,7 +320,7 @@
         <div class="panel-section">
           <div class="panel-heading">
             <h2>Batch test cases</h2>
-            <p>Upload a CSV with 1-100 bookings (up to 100 KB) to run both saved models on every row and view the live results table.</p>
+            <p>Upload a CSV with any number of bookings (up to 10 MiB) to run both saved models on every row and view the live results table.</p>
           </div>
           <div class="form-panel">
             <div class="terminal-head"><span>batch_test_cases - saved artifacts</span><span>POST /api/predict/testcases/csv</span></div>

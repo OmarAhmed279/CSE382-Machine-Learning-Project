@@ -992,7 +992,7 @@ function setupClassificationForm(data) {
     csvAnswer.textContent = "Offline snapshot - no live inference.";
   } else {
     csv.hidden = false;
-    csvHelp.textContent = "Select sample_booking.csv or up to 100 bookings (100 KB total).";
+    csvHelp.textContent = "Select a CSV with any number of bookings (up to 10 MiB).";
     csvAnswer.textContent = "";
   }
 

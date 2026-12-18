@@ -27,8 +27,7 @@ from src.regression.regression import (
 )
 
 ASSETS = {"index.html", "style.css", "app.js", "results.js"}
-MAX_BODY = 100_000
-MAX_ROWS = 100
+MAX_BODY = 10 * 1024 * 1024
 ALLOWED_IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".svg"}
 
 
@@ -103,8 +102,8 @@ class Dashboard(BaseHTTPRequestHandler):
         if path in {"/predict", "/api/predict/testcases/csv"}:
             try:
                 data = pd.read_csv(BytesIO(body), compression=None)
-                if not 1 <= len(data) <= MAX_ROWS:
-                    return self.send_error_json("Expected 1 to 100 bookings", 400)
+                if data.empty:
+                    return self.send_error_json("Expected at least one booking", 400)
                 if path == "/predict":
                     choice = selected()
                     result = predict_classification(
@@ -145,8 +144,8 @@ class Dashboard(BaseHTTPRequestHandler):
         rows = payload.get("rows")
         if rows is None and isinstance(payload.get("booking"), dict):
             rows = [payload["booking"]]
-        if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_ROWS:
-            return self.send_error_json("Expected 'rows' with 1 to 100 bookings", 400)
+        if not isinstance(rows, list) or not rows:
+            return self.send_error_json("Expected 'rows' with at least one booking", 400)
         if not all(isinstance(row, dict) for row in rows):
             return self.send_error_json("Each booking must be an object", 400)
         try:
@@ -198,8 +197,8 @@ class Dashboard(BaseHTTPRequestHandler):
         rows = payload.get("rows")
         if rows is None and isinstance(payload.get("booking"), dict):
             rows = [payload["booking"]]
-        if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_ROWS:
-            return self.send_error_json("Expected 'rows' with 1 to 100 bookings", 400)
+        if not isinstance(rows, list) or not rows:
+            return self.send_error_json("Expected 'rows' with at least one booking", 400)
         if not all(isinstance(row, dict) for row in rows):
             return self.send_error_json("Each booking must be an object", 400)
         regression = payload.get("regression") if isinstance(payload.get("regression"), dict) else {}

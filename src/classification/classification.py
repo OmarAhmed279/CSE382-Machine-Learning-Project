@@ -216,68 +216,24 @@ def compute_metrics(y_true, y_pred, y_prob):
     }
 
 
-def save_metrics(metrics, model_name, variant, mode, run=None):
-
-    path = (
-        PROJECT_ROOT
-        / "outputs"
-        / "classification"
-        / model_name
-        / f"{variant}_{mode}_metrics.json"
-    )
-
-    path.parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    path.write_text(
-        json.dumps(metrics, indent=2),
-        encoding="utf-8"
-    )
-
-    if mode == "training":
-        shutil.copyfile(path, path.with_name("baseline_train_metrics.json"))
-        shutil.copyfile(path, path.with_name("baseline_train_latest_metrics.json"))
-    elif mode == "tune":
-        shutil.copyfile(path, path.with_name("tuned_tune_latest_metrics.json"))
-    if run:
-        run_id, directory = run
-        target = get_run_metrics_path(directory, model_name, variant, mode)
-        shutil.copyfile(path, target)
-        if mode in ("training", "tune"):
-            shutil.copyfile(get_artifact_path(model_name, variant),
-                            get_artifact_path(model_name, variant, run_id))
-        print(f"Saved run {run_id}")
-    print(f"Saved metrics: {path}")
-
-
+def save_metrics(metrics: dict, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(metrics, indent=2), encoding="utf-8", newline="\n")
 
 
 def train_classification(model="all"):
-
     splits, features = load_classification_splits()
-
     results = []
-    run = create_run_dir()
-
+    run_id, run_dir = create_run_dir()
     cv = folds(splits)
 
     for model_name in resolve_model_names(model):
-
         print(f"\nTraining {model_name}...")
-
         spec = CLASSIFICATION_MODELS[model_name]
-
         pipeline = build_pipeline(spec.build())
 
         start = perf_counter()
-
-        pipeline.fit(
-            splits.X_train,
-            splits.y_train
-        )
-
+        pipeline.fit(splits.X_train, splits.y_train)
         training_time = perf_counter() - start
 
         cv_scores = cross_val_score(
@@ -286,16 +242,14 @@ def train_classification(model="all"):
             splits.y_train,
             scoring="f1",
             cv=cv,
-            n_jobs=1
+            n_jobs=1,
         )
 
-        predictions = pipeline.predict(
-            splits.X_val
-        )
+        predictions = pipeline.predict(splits.X_val)
+        probabilities = pipeline.predict_proba(splits.X_val)[:, 1]
 
-        probabilities = pipeline.predict_proba(
-            splits.X_val
-        )[:, 1]
+        artifact_path = get_artifact_path(model_name, "baseline", run_id=run_id)
+        save_artifact(pipeline, artifact_path)
 
         metrics = {
             "task": "classification",
@@ -306,28 +260,16 @@ def train_classification(model="all"):
             "cv_f1_mean": float(cv_scores.mean()),
             "cv_f1_std": float(cv_scores.std()),
             "features": features,
-
-            **compute_metrics(
-                splits.y_val,
-                predictions,
-                probabilities
-            )
+            "artifact_path": artifact_path.relative_to(PROJECT_ROOT).as_posix(),
+            **compute_metrics(splits.y_val, predictions, probabilities),
         }
 
-        save_artifact(
-            pipeline,
-            get_artifact_path(model_name, "baseline")
+        metrics_path = get_run_metrics_path(
+            run_dir, model_name, variant="baseline", mode="training"
         )
-
-        save_metrics(
-            metrics,
-            model_name,
-            "baseline",
-            "training", run
-        )
-
+        save_metrics(metrics, metrics_path)
         print(json.dumps(metrics, indent=2))
-
+        print(f"Saved metrics: {metrics_path}")
         results.append(metrics)
 
     return results
@@ -339,20 +281,14 @@ def run_classification_baseline(model="all"):
 
 
 def tune_classification(model="all", cv=5, n_iter=20):
-
     splits, features = load_classification_splits()
-
     results = []
-    run = create_run_dir()
-
+    run_id, run_dir = create_run_dir()
     cv_strategy = folds(splits, cv)
 
     for model_name in resolve_model_names(model):
-
         print(f"\nTuning {model_name}...")
-
         spec = CLASSIFICATION_MODELS[model_name]
-
         pipeline = build_pipeline(spec.build())
 
         search = RandomizedSearchCV(
@@ -361,33 +297,29 @@ def tune_classification(model="all", cv=5, n_iter=20):
             n_iter=n_iter,
             scoring="f1",
             cv=cv_strategy,
-            n_jobs=4,
+            n_jobs=1,
             random_state=RANDOM_STATE,
             refit=True,
             error_score="raise",
-            verbose=1
+            verbose=1,
         )
 
         start = perf_counter()
-
-        search.fit(
-            splits.X_train,
-            splits.y_train
-        )
-
+        search.fit(splits.X_train, splits.y_train)
         training_time = perf_counter() - start
 
         best_pipeline = search.best_estimator_
-        OUT.mkdir(parents=True, exist_ok=True)
-        pd.DataFrame(search.cv_results_).to_csv(OUT/f"{model_name}_search.csv", index=False)
-
-        predictions = best_pipeline.predict(
-            splits.X_val
+        model_dir = run_dir / model_name
+        model_dir.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame(search.cv_results_).to_csv(
+            model_dir / "search_results.csv", index=False
         )
 
-        probabilities = best_pipeline.predict_proba(
-            splits.X_val
-        )[:, 1]
+        predictions = best_pipeline.predict(splits.X_val)
+        probabilities = best_pipeline.predict_proba(splits.X_val)[:, 1]
+
+        artifact_path = get_artifact_path(model_name, "tuned", run_id=run_id)
+        save_artifact(best_pipeline, artifact_path)
 
         metrics = {
             "task": "classification",
@@ -401,62 +333,34 @@ def tune_classification(model="all", cv=5, n_iter=20):
             "cv_f1_std": float(search.cv_results_["std_test_score"][search.best_index_]),
             "training_time_seconds": training_time,
             "features": features,
-
-            **compute_metrics(
-                splits.y_val,
-                predictions,
-                probabilities
-            )
+            "artifact_path": artifact_path.relative_to(PROJECT_ROOT).as_posix(),
+            **compute_metrics(splits.y_val, predictions, probabilities),
         }
 
-        save_artifact(
-            best_pipeline,
-            get_artifact_path(model_name, "tuned")
+        metrics_path = get_run_metrics_path(
+            run_dir, model_name, variant="tuned", mode="tune"
         )
-
-        save_metrics(
-            metrics,
-            model_name,
-            "tuned",
-            "tune", run
-        )
-
+        save_metrics(metrics, metrics_path)
         print(json.dumps(metrics, indent=2))
-
+        print(f"Saved metrics: {metrics_path}")
         results.append(metrics)
 
     return results
 
 
 def evaluate_classification(model="all", variant="tuned", source_run_id=None):
-
     splits, features = load_classification_splits()
-
     results = []
-    run = create_run_dir()
+    run_id, run_dir = create_run_dir()
 
     for model_name in resolve_model_names(model):
-
-        artifact_path = get_artifact_path(
-            model_name,
-            variant, source_run_id
-        )
-
+        artifact_path = get_artifact_path(model_name, variant, source_run_id)
         if not artifact_path.exists():
-
-            raise FileNotFoundError(
-                f"Train {model_name} first: {artifact_path}"
-            )
+            raise FileNotFoundError(f"Train {model_name} first: {artifact_path}")
 
         pipeline = joblib.load(artifact_path)
-
-        predictions = pipeline.predict(
-            splits.X_test
-        )
-
-        probabilities = pipeline.predict_proba(
-            splits.X_test
-        )[:, 1]
+        predictions = pipeline.predict(splits.X_test)
+        probabilities = pipeline.predict_proba(splits.X_test)[:, 1]
 
         metrics = {
             "task": "classification",
@@ -464,23 +368,16 @@ def evaluate_classification(model="all", variant="tuned", source_run_id=None):
             "variant": variant,
             "evaluation_set": "test",
             "features": features,
-
-            **compute_metrics(
-                splits.y_test,
-                predictions,
-                probabilities
-            )
+            "artifact_path": artifact_path.relative_to(PROJECT_ROOT).as_posix(),
+            **compute_metrics(splits.y_test, predictions, probabilities),
         }
 
-        save_metrics(
-            metrics,
-            model_name,
-            variant,
-            "evaluation", run
+        metrics_path = get_run_metrics_path(
+            run_dir, model_name, variant=variant, mode="evaluation"
         )
-
+        save_metrics(metrics, metrics_path)
         print(json.dumps(metrics, indent=2))
-
+        print(f"Saved metrics: {metrics_path}")
         results.append(metrics)
 
     return results
@@ -667,3 +564,9 @@ def compare_classification_reducers(model="all", pca_variance=.95, single=False)
     print(pd.DataFrame(results))
 
     return results
+
+if __name__ == "__main__":
+    train_classification("all")
+    tune_classification("all", cv=3, n_iter=10)
+    compare_classification_reducers("all", single=True)
+

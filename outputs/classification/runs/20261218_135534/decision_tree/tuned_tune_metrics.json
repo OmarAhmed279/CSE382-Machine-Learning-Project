@@ -1,21 +1,19 @@
 {
   "task": "classification",
-  "model": "xgboost",
+  "model": "decision_tree",
   "variant": "tuned",
   "evaluation_set": "validation",
-  "cv_folds": 5,
-  "n_iter": 20,
+  "cv_folds": 3,
+  "n_iter": 10,
   "best_params": {
-    "model__colsample_bytree": 1.0,
-    "model__learning_rate": 0.18631003721334807,
-    "model__max_depth": 9,
-    "model__min_child_weight": 5,
-    "model__n_estimators": 266,
-    "model__subsample": 0.8
+    "model__criterion": "gini",
+    "model__max_depth": null,
+    "model__min_samples_leaf": 2,
+    "model__min_samples_split": 25
   },
-  "best_cv_f1": 0.5409364663287218,
-  "cv_f1_std": 0.011910617340580822,
-  "training_time_seconds": 85.17511720000039,
+  "best_cv_f1": 0.5036012139315765,
+  "cv_f1_std": 0.0162880355487698,
+  "training_time_seconds": 13.338726199988741,
   "features": [
     "LeadTime",
     "ArrivalDateYear",
@@ -37,16 +35,17 @@
     "ReservedRoomType",
     "CustomerType"
   ],
-  "accuracy": 0.757565011820331,
-  "precision": 0.6401419158641662,
+  "artifact_path": "artifacts/classification/decision_tree/tuned_20261218_135534.joblib.gz",
+  "accuracy": 0.7275413711583925,
+  "precision": 0.5671306690615178,
   "recall": 0.48502304147465436,
-  "f1": 0.5518898842036268,
-  "roc_auc": 0.8091518185032696,
-  "average_precision": 0.6604897931149594,
+  "f1": 0.5228731111571103,
+  "roc_auc": 0.7418801360664131,
+  "average_precision": 0.5518234557506602,
   "confusion_matrix": [
     [
-      5146,
-      710
+      4892,
+      964
     ],
     [
       1341,

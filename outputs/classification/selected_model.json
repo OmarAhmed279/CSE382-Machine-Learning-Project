@@ -1,6 +1,0 @@
-{
-  "model": "xgboost",
-  "variant": "tuned",
-  "validation_f1": 0.5518898842036268,
-  "criterion": "Maximum validation F1, then ROC AUC, across baseline and tuned models"
-}

@@ -1,11 +1,11 @@
 {
   "task": "classification",
-  "model": "xgboost",
+  "model": "logistic_regression",
   "variant": "baseline",
   "evaluation_set": "validation",
-  "training_time_seconds": 3.0245159000005515,
-  "cv_f1_mean": 0.4944596261767401,
-  "cv_f1_std": 0.008625563052737439,
+  "training_time_seconds": 1.4349411000148393,
+  "cv_f1_mean": 0.4234811675654126,
+  "cv_f1_std": 0.004350669638097175,
   "features": [
     "LeadTime",
     "ArrivalDateYear",
@@ -27,20 +27,21 @@
     "ReservedRoomType",
     "CustomerType"
   ],
-  "accuracy": 0.7595744680851064,
-  "precision": 0.6984679665738162,
-  "recall": 0.38517665130568357,
-  "f1": 0.49653465346534653,
-  "roc_auc": 0.8170139282356693,
-  "average_precision": 0.6719675307871225,
+  "artifact_path": "artifacts/classification/logistic_regression/baseline_20261218_135223.joblib.gz",
+  "accuracy": 0.733451536643026,
+  "precision": 0.6241992882562277,
+  "recall": 0.33678955453149,
+  "f1": 0.437515589922674,
+  "roc_auc": 0.7560828483186859,
+  "average_precision": 0.5805292397634036,
   "confusion_matrix": [
     [
-      5423,
-      433
+      5328,
+      528
     ],
     [
-      1601,
-      1003
+      1727,
+      877
     ]
   ]
 }

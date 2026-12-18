@@ -3,7 +3,7 @@
   "model": "decision_tree",
   "variant": "baseline",
   "evaluation_set": "validation",
-  "training_time_seconds": 1.3373666999996203,
+  "training_time_seconds": 0.8730684000183828,
   "cv_f1_mean": 0.5054589266054472,
   "cv_f1_std": 0.010783635976130695,
   "features": [
@@ -27,6 +27,7 @@
     "ReservedRoomType",
     "CustomerType"
   ],
+  "artifact_path": "artifacts/classification/decision_tree/baseline_20261218_135223.joblib.gz",
   "accuracy": 0.7092198581560284,
   "precision": 0.5281030444964872,
   "recall": 0.5195852534562212,

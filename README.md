@@ -160,29 +160,3 @@ This runs K-Means, Agglomerative and GMM baselines and hyperparameter searches, 
 
 The existing `python main.py all` runs EDA, regression baselines, classification baselines, clustering and opens the dashboard snapshot. Prefer the separate Task A/Task B/Task C sequences above when reproducing final reported tables, because they preserve the tuned/reduction/reporting outputs and run folders. The dashboard snapshot is refreshed automatically after reporting finalize and whenever `python main.py gui` or `gui --serve` starts.
 
-## Path to full marks (remaining work)
-
-The project is functionally complete across all three tasks, but the following gaps should be closed before the final submission/discussion to target full marks:
-
-| Priority | Remaining work | What to do | Requirements addressed |
-|---|---|---|---|
-| **P0** | Finish regression tuned evaluation and selection | Locally retrain/save the two missing tuned artifacts (`hist_gradient_boosting`, `random_forest`) with `tune --model ... --cv 5 --n-iter 30`; run `evaluate --task regression --model all --variant tuned`; add `outputs/regression/selected_model.json` using validation-only criterion; add a combined baseline/tuned validation+test CSV and show both tables in the report. Keep all artifacts local and out of git/ZIP. | Regression 6%, model comparison/selection, report |
-| **P0** | Fix silent tuned→baseline regression fallback | In `src/regression/regression.py::predict_regression`, remove the fallback that loads the baseline artifact when a tuned artifact is missing; raise a clear `FileNotFoundError` naming the missing variant and retrain command. Add a test for every variant and for missing-artifact failure. | End-to-end application 3%, correctness/honesty |
-| **P0** | Sync report and submission metadata | Regenerate the final report from the latest outputs (current repository report copy predates the baseline test metrics); add baseline test results and tuned status; mark `docs/PROJECT_REVIEW.md` and `docs/TESTING.md` clearly historical or update them; keep `docs/CSE382_CityML_Final_Report.pdf` or the final DOCX/PDF as the single submitted report; include the final report in the ZIP; put the final submitted commit SHA here in README. | Report 20%, deliverables, code quality 2% |
-| **P1** | Record regression/clustering search traces and training time | Save `search_results.csv` (all parameter draws/fold scores) for regression tuning; record `search_seconds`/`fit_seconds` in regression and clustering metrics; add full search-space and optimization-metric documentation for all three tasks to the report/appendix; export a reproducible regression comparison table/figure. | Hyperparameter optimization/model comparison 5%, reproducibility |
-| **P1** | Make regression reducer artifacts consistent | Either save all `original`/`pca` regression reducer artifacts and expose the comparison through the CLI (`python main.py reduce --task regression` is not currently wired), or clearly label the regression PCA comparison as validation-only and remove references to missing artifacts. Classification PCA/LDA artifacts are already complete for the requirement. | PCA/LDA 4%, artifact consistency |
-| **P1** | Strengthen automated checks | Add tests for regression artifact existence and all baseline/tuned evaluations, regression prediction variants/missing-artifact error, clustering `predict_cluster` for all three algorithms, and optionally a lightweight dashboard API smoke test. Keep the existing classification tests; document that local artifacts must be generated first. | Code quality 2%, app reliability |
-| **P1** | Team contribution and live-demo readiness | Every member should make genuine, identifiable commits under their own GitHub account (currently two members have only one commit each, and most M2 work landed after the 11 Dec deadline). Each member should be able to run the CLI, demo the GUI Test cases page, explain the leakage decisions, and interpret results for any task. Do not fabricate history; commit real fixes, tests, notes or verification output. | Discussion 40% (individual grade), GitHub contribution requirement |
-| **P2** | Optional threshold and operating-point analysis | Add a validation-only discussion of the cancellation decision threshold (false-alarm vs missed-cancellation costs) without tuning on test; keep 0.5 as the frozen reporting point unless a new development evaluation is done. | Report/discussion quality (not a hard PDF requirement) |
-
-## Submission checklist
-
-- [ ] README includes the GitHub URL and final submitted commit SHA.
-- [ ] Requirements/dependencies pinned (`requirements.txt`, `pyproject.toml`, `uv.lock`).
-- [ ] Final report included in the ZIP and synced with the latest outputs.
-- [ ] ZIP contains source, config, README, dependencies, report and result tables/figures.
-- [ ] ZIP excludes `artifacts/`, `data/processed/`, `.venv/`, caches and fitted `.joblib.gz` files.
-- [ ] Local artifacts for all baseline/tuned regression, classification and clustering variants are generated and verified before the live discussion.
-- [ ] All team members can demonstrate the CLI/GUI and explain any component.
-
-The repository link and team credits above come from the original export.

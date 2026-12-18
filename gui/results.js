@@ -1,5 +1,5 @@
 window.dashboardData = {
-  "generated_at": "2026-12-17T23:11:09+00:00",
+  "generated_at": "2026-12-18T14:37:52+00:00",
   "dataset": {
     "summary": {
       "rows": 79330,
@@ -966,26 +966,28 @@ window.dashboardData = {
   "classification": {
     "validation": [
       {
+        "run_id": "20261218_162707",
         "model": "logistic_regression",
         "variant": "baseline",
         "evaluation_set": "validation",
-        "training_time_seconds": 1.9106286,
-        "cv_f1_mean": 0.423986118,
-        "cv_f1_std": 0.0046599417,
+        "training_time_seconds": 1.3367635,
+        "cv_f1_mean": 0.4235617103,
+        "cv_f1_std": 0.0044218399,
+        "artifact_path": "artifacts/classification/logistic_regression/baseline_20261218_162707.joblib.gz",
         "accuracy": 0.73356974,
-        "precision": 0.6242897727,
-        "recall": 0.3375576037,
-        "f1": 0.4381854437,
-        "roc_auc": 0.7561007511,
-        "average_precision": 0.5805528874,
+        "precision": 0.6246438746,
+        "recall": 0.3367895545,
+        "f1": 0.4376247505,
+        "roc_auc": 0.7560782251,
+        "average_precision": 0.5805263685,
         "confusion_matrix": [
           [
-            5327,
-            529
+            5329,
+            527
           ],
           [
-            1725,
-            879
+            1727,
+            877
           ]
         ],
         "cv_folds": null,
@@ -994,43 +996,47 @@ window.dashboardData = {
         "artifact_exists": true
       },
       {
+        "run_id": "20261218_162738",
         "model": "logistic_regression",
         "variant": "tuned",
         "evaluation_set": "validation",
-        "training_time_seconds": 46.7051759,
-        "cv_f1_mean": 0.4258504021,
-        "cv_f1_std": 0.0040775497,
-        "accuracy": 0.7343971631,
-        "precision": 0.6257928118,
-        "recall": 0.3410138249,
-        "f1": 0.4414615958,
-        "roc_auc": 0.7545523241,
-        "average_precision": 0.5799672661,
+        "training_time_seconds": 110.4871827,
+        "cv_f1_mean": 0.4259547277,
+        "cv_f1_std": 0.0039632579,
+        "artifact_path": "artifacts/classification/logistic_regression/tuned_20261218_162738.joblib.gz",
+        "accuracy": 0.7349881797,
+        "precision": 0.6281869688,
+        "recall": 0.3406298003,
+        "f1": 0.4417330677,
+        "roc_auc": 0.7552167601,
+        "average_precision": 0.5809776366,
         "confusion_matrix": [
           [
-            5325,
-            531
+            5331,
+            525
           ],
           [
-            1716,
-            888
+            1717,
+            887
           ]
         ],
         "cv_folds": 5.0,
         "n_iter": 20.0,
         "best_params": {
-          "model__C": 56.69849511478853,
+          "model__C": 4.5705630998014515,
           "model__solver": "lbfgs"
         },
         "artifact_exists": true
       },
       {
+        "run_id": "20261218_162707",
         "model": "decision_tree",
         "variant": "baseline",
         "evaluation_set": "validation",
-        "training_time_seconds": 1.3373667,
+        "training_time_seconds": 0.893698,
         "cv_f1_mean": 0.5054589266,
         "cv_f1_std": 0.010783636,
+        "artifact_path": "artifacts/classification/decision_tree/baseline_20261218_162707.joblib.gz",
         "accuracy": 0.7092198582,
         "precision": 0.5281030445,
         "recall": 0.5195852535,
@@ -1053,12 +1059,14 @@ window.dashboardData = {
         "artifact_exists": true
       },
       {
+        "run_id": "20261218_162738",
         "model": "decision_tree",
         "variant": "tuned",
         "evaluation_set": "validation",
-        "training_time_seconds": 18.2514479,
+        "training_time_seconds": 67.4358662,
         "cv_f1_mean": 0.505528302,
         "cv_f1_std": 0.0111137177,
+        "artifact_path": "artifacts/classification/decision_tree/tuned_20261218_162738.joblib.gz",
         "accuracy": 0.7196217494,
         "precision": 0.5522993688,
         "recall": 0.4704301075,
@@ -1086,26 +1094,28 @@ window.dashboardData = {
         "artifact_exists": true
       },
       {
+        "run_id": "20261218_162707",
         "model": "xgboost",
         "variant": "baseline",
         "evaluation_set": "validation",
-        "training_time_seconds": 3.0245159,
-        "cv_f1_mean": 0.4944596262,
-        "cv_f1_std": 0.0086255631,
-        "accuracy": 0.7595744681,
-        "precision": 0.6984679666,
-        "recall": 0.3851766513,
-        "f1": 0.4965346535,
-        "roc_auc": 0.8170139282,
-        "average_precision": 0.6719675308,
+        "training_time_seconds": 2.6697486,
+        "cv_f1_mean": 0.4907082471,
+        "cv_f1_std": 0.0074636912,
+        "artifact_path": "artifacts/classification/xgboost/baseline_20261218_162707.joblib.gz",
+        "accuracy": 0.7594562648,
+        "precision": 0.6928813559,
+        "recall": 0.3924731183,
+        "f1": 0.5011032116,
+        "roc_auc": 0.8164851075,
+        "average_precision": 0.6716595551,
         "confusion_matrix": [
           [
-            5423,
-            433
+            5403,
+            453
           ],
           [
-            1601,
-            1003
+            1582,
+            1022
           ]
         ],
         "cv_folds": null,
@@ -1114,26 +1124,28 @@ window.dashboardData = {
         "artifact_exists": true
       },
       {
+        "run_id": "20261218_162738",
         "model": "xgboost",
         "variant": "tuned",
         "evaluation_set": "validation",
-        "training_time_seconds": 85.1751172,
-        "cv_f1_mean": 0.5409364663,
-        "cv_f1_std": 0.0119106173,
-        "accuracy": 0.7575650118,
-        "precision": 0.6401419159,
-        "recall": 0.4850230415,
-        "f1": 0.5518898842,
-        "roc_auc": 0.8091518185,
-        "average_precision": 0.6604897931,
+        "training_time_seconds": 336.5000232,
+        "cv_f1_mean": 0.5400225337,
+        "cv_f1_std": 0.0122415752,
+        "artifact_path": "artifacts/classification/xgboost/tuned_20261218_162738.joblib.gz",
+        "accuracy": 0.7546099291,
+        "precision": 0.6329305136,
+        "recall": 0.482718894,
+        "f1": 0.5477124183,
+        "roc_auc": 0.8113468442,
+        "average_precision": 0.66277009,
         "confusion_matrix": [
           [
-            5146,
-            710
+            5127,
+            729
           ],
           [
-            1341,
-            1263
+            1347,
+            1257
           ]
         ],
         "cv_folds": 5.0,
@@ -1154,12 +1166,13 @@ window.dashboardData = {
         "model": "logistic_regression",
         "variant": "baseline",
         "evaluation_set": "test",
+        "artifact_path": "artifacts/classification/logistic_regression/baseline_20261218_162707.joblib.gz",
         "accuracy": 0.7295490916,
         "precision": 0.5950173812,
         "recall": 0.3208372384,
         "f1": 0.4168865435,
-        "roc_auc": 0.7493549493,
-        "average_precision": 0.555904936,
+        "roc_auc": 0.7493311256,
+        "average_precision": 0.5558785313,
         "confusion_matrix": [
           [
             6723,
@@ -1176,20 +1189,21 @@ window.dashboardData = {
         "model": "logistic_regression",
         "variant": "tuned",
         "evaluation_set": "test",
-        "accuracy": 0.7298314977,
-        "precision": 0.5950603102,
-        "recall": 0.3236488597,
-        "f1": 0.4192634561,
-        "roc_auc": 0.7491072414,
-        "average_precision": 0.5566006029,
+        "artifact_path": "artifacts/classification/logistic_regression/tuned_20261218_162738.joblib.gz",
+        "accuracy": 0.7301139038,
+        "precision": 0.5964203233,
+        "recall": 0.3227116526,
+        "f1": 0.4188120819,
+        "roc_auc": 0.7490085371,
+        "average_precision": 0.5565372697,
         "confusion_matrix": [
           [
-            6717,
-            705
+            6723,
+            699
           ],
           [
-            2165,
-            1036
+            2168,
+            1033
           ]
         ],
         "artifact_exists": true
@@ -1198,6 +1212,7 @@ window.dashboardData = {
         "model": "decision_tree",
         "variant": "baseline",
         "evaluation_set": "test",
+        "artifact_path": "artifacts/classification/decision_tree/baseline_20261218_162707.joblib.gz",
         "accuracy": 0.7040384072,
         "precision": 0.5089034677,
         "recall": 0.5089034677,
@@ -1220,6 +1235,7 @@ window.dashboardData = {
         "model": "decision_tree",
         "variant": "tuned",
         "evaluation_set": "test",
+        "artifact_path": "artifacts/classification/decision_tree/tuned_20261218_162738.joblib.gz",
         "accuracy": 0.7132636732,
         "precision": 0.5277479413,
         "recall": 0.4604810997,
@@ -1242,20 +1258,21 @@ window.dashboardData = {
         "model": "xgboost",
         "variant": "baseline",
         "evaluation_set": "test",
-        "accuracy": 0.7564718065,
-        "precision": 0.6724719101,
-        "recall": 0.373945642,
-        "f1": 0.4806263802,
-        "roc_auc": 0.8086351097,
-        "average_precision": 0.6476829865,
+        "artifact_path": "artifacts/classification/xgboost/baseline_20261218_162707.joblib.gz",
+        "accuracy": 0.7590134614,
+        "precision": 0.6769740475,
+        "recall": 0.3830053108,
+        "f1": 0.4892258579,
+        "roc_auc": 0.8083437741,
+        "average_precision": 0.6481912227,
         "confusion_matrix": [
           [
-            6839,
-            583
+            6837,
+            585
           ],
           [
-            2004,
-            1197
+            1975,
+            1226
           ]
         ],
         "artifact_exists": true
@@ -1264,20 +1281,21 @@ window.dashboardData = {
         "model": "xgboost",
         "variant": "tuned",
         "evaluation_set": "test",
-        "accuracy": 0.7497881954,
-        "precision": 0.6088176353,
-        "recall": 0.4745392065,
-        "f1": 0.5333567416,
-        "roc_auc": 0.8032801365,
-        "average_precision": 0.6415391666,
+        "artifact_path": "artifacts/classification/xgboost/tuned_20261218_162738.joblib.gz",
+        "accuracy": 0.7544949638,
+        "precision": 0.6163201255,
+        "recall": 0.49078413,
+        "f1": 0.5464347826,
+        "roc_auc": 0.803399171,
+        "average_precision": 0.6430419608,
         "confusion_matrix": [
           [
-            6446,
-            976
+            6444,
+            978
           ],
           [
-            1682,
-            1519
+            1630,
+            1571
           ]
         ],
         "artifact_exists": true
@@ -1286,27 +1304,28 @@ window.dashboardData = {
     "selected": {
       "model": "xgboost",
       "variant": "tuned",
-      "validation_f1": 0.5518898842036268,
+      "validation_f1": 0.5477124183006536,
       "criterion": "Maximum validation F1, then ROC AUC, across baseline and tuned models"
     },
     "selected_test": {
       "model": "xgboost",
       "variant": "tuned",
       "evaluation_set": "test",
-      "accuracy": 0.7497881954,
-      "precision": 0.6088176353,
-      "recall": 0.4745392065,
-      "f1": 0.5333567416,
-      "roc_auc": 0.8032801365,
-      "average_precision": 0.6415391666,
+      "artifact_path": "artifacts/classification/xgboost/tuned_20261218_162738.joblib.gz",
+      "accuracy": 0.7544949638,
+      "precision": 0.6163201255,
+      "recall": 0.49078413,
+      "f1": 0.5464347826,
+      "roc_auc": 0.803399171,
+      "average_precision": 0.6430419608,
       "confusion_matrix": [
         [
-          6446,
-          976
+          6444,
+          978
         ],
         [
-          1682,
-          1519
+          1630,
+          1571
         ]
       ],
       "artifact_exists": true
@@ -1315,24 +1334,24 @@ window.dashboardData = {
       {
         "model": "logistic_regression",
         "representation": "original",
-        "cv_and_fit_seconds": 9.6238635,
+        "cv_and_fit_seconds": 6.7741792,
         "components": 204,
-        "cv_f1_mean": 0.423986118,
-        "cv_f1_std": 0.0046599417,
+        "cv_f1_mean": 0.4235617103,
+        "cv_f1_std": 0.0044218399,
         "accuracy": 0.73356974,
-        "precision": 0.6242897727,
-        "recall": 0.3375576037,
-        "f1": 0.4381854437,
-        "roc_auc": 0.7561007511,
-        "average_precision": 0.5805528874,
+        "precision": 0.6246438746,
+        "recall": 0.3367895545,
+        "f1": 0.4376247505,
+        "roc_auc": 0.7560782251,
+        "average_precision": 0.5805263685,
         "confusion_matrix": [
           [
-            5327,
-            529
+            5329,
+            527
           ],
           [
-            1725,
-            879
+            1727,
+            877
           ]
         ],
         "explained_variance": null,
@@ -1341,7 +1360,7 @@ window.dashboardData = {
       {
         "model": "logistic_regression",
         "representation": "pca",
-        "cv_and_fit_seconds": 2.2310622,
+        "cv_and_fit_seconds": 1.6445525,
         "components": 30,
         "cv_f1_mean": 0.3718275788,
         "cv_f1_std": 0.0093356173,
@@ -1349,8 +1368,8 @@ window.dashboardData = {
         "precision": 0.5933170334,
         "recall": 0.2795698925,
         "f1": 0.3800574263,
-        "roc_auc": 0.7392843962,
-        "average_precision": 0.5475548777,
+        "roc_auc": 0.7392844617,
+        "average_precision": 0.5475550238,
         "confusion_matrix": [
           [
             5357,
@@ -1367,7 +1386,7 @@ window.dashboardData = {
       {
         "model": "logistic_regression",
         "representation": "lda",
-        "cv_and_fit_seconds": 9.2103791,
+        "cv_and_fit_seconds": 6.714261,
         "components": 1,
         "cv_f1_mean": 0.4241553051,
         "cv_f1_std": 0.0061237151,
@@ -1375,8 +1394,8 @@ window.dashboardData = {
         "precision": 0.6108408617,
         "recall": 0.3375576037,
         "f1": 0.4348256245,
-        "roc_auc": 0.7498051351,
-        "average_precision": 0.5704090156,
+        "roc_auc": 0.7498051679,
+        "average_precision": 0.5704093962,
         "confusion_matrix": [
           [
             5296,
@@ -1393,7 +1412,7 @@ window.dashboardData = {
       {
         "model": "decision_tree",
         "representation": "original",
-        "cv_and_fit_seconds": 5.5181849,
+        "cv_and_fit_seconds": 5.8162723,
         "components": 204,
         "cv_f1_mean": 0.5054589266,
         "cv_f1_std": 0.010783636,
@@ -1419,7 +1438,7 @@ window.dashboardData = {
       {
         "model": "decision_tree",
         "representation": "pca",
-        "cv_and_fit_seconds": 10.5983653,
+        "cv_and_fit_seconds": 11.2368714,
         "components": 30,
         "cv_f1_mean": 0.473298727,
         "cv_f1_std": 0.0062322865,
@@ -1445,16 +1464,16 @@ window.dashboardData = {
       {
         "model": "decision_tree",
         "representation": "lda",
-        "cv_and_fit_seconds": 8.5522266,
+        "cv_and_fit_seconds": 7.475274,
         "components": 1,
-        "cv_f1_mean": 0.4241821233,
-        "cv_f1_std": 0.0073629561,
+        "cv_f1_mean": 0.4241036702,
+        "cv_f1_std": 0.0074095177,
         "accuracy": 0.6505910165,
         "precision": 0.4299920446,
         "recall": 0.4151305684,
         "f1": 0.422430637,
-        "roc_auc": 0.5874812381,
-        "average_precision": 0.3600646275,
+        "roc_auc": 0.5873793628,
+        "average_precision": 0.3600591822,
         "confusion_matrix": [
           [
             4423,
@@ -1471,24 +1490,24 @@ window.dashboardData = {
       {
         "model": "xgboost",
         "representation": "original",
-        "cv_and_fit_seconds": 12.5489386,
+        "cv_and_fit_seconds": 14.4121388,
         "components": 204,
-        "cv_f1_mean": 0.4944596262,
-        "cv_f1_std": 0.0086255631,
-        "accuracy": 0.7595744681,
-        "precision": 0.6984679666,
-        "recall": 0.3851766513,
-        "f1": 0.4965346535,
-        "roc_auc": 0.8170139282,
-        "average_precision": 0.6719675308,
+        "cv_f1_mean": 0.4907082471,
+        "cv_f1_std": 0.0074636912,
+        "accuracy": 0.7594562648,
+        "precision": 0.6928813559,
+        "recall": 0.3924731183,
+        "f1": 0.5011032116,
+        "roc_auc": 0.8164851075,
+        "average_precision": 0.6716595551,
         "confusion_matrix": [
           [
-            5423,
-            433
+            5403,
+            453
           ],
           [
-            1601,
-            1003
+            1582,
+            1022
           ]
         ],
         "explained_variance": null,
@@ -1497,24 +1516,24 @@ window.dashboardData = {
       {
         "model": "xgboost",
         "representation": "pca",
-        "cv_and_fit_seconds": 13.0397031,
+        "cv_and_fit_seconds": 14.3372192,
         "components": 30,
-        "cv_f1_mean": 0.4717544071,
-        "cv_f1_std": 0.0067929128,
-        "accuracy": 0.7412529551,
-        "precision": 0.6348278103,
-        "recall": 0.3751920123,
-        "f1": 0.471638909,
-        "roc_auc": 0.7879526913,
-        "average_precision": 0.6277703839,
+        "cv_f1_mean": 0.476072099,
+        "cv_f1_std": 0.0048022696,
+        "accuracy": 0.743498818,
+        "precision": 0.6435185185,
+        "recall": 0.373655914,
+        "f1": 0.4727891156,
+        "roc_auc": 0.7887771703,
+        "average_precision": 0.6299459975,
         "confusion_matrix": [
           [
-            5294,
-            562
+            5317,
+            539
           ],
           [
-            1627,
-            977
+            1631,
+            973
           ]
         ],
         "explained_variance": 0.9500071407,
@@ -1523,24 +1542,24 @@ window.dashboardData = {
       {
         "model": "xgboost",
         "representation": "lda",
-        "cv_and_fit_seconds": 6.763789,
+        "cv_and_fit_seconds": 8.4620912,
         "components": 1,
-        "cv_f1_mean": 0.4090218309,
-        "cv_f1_std": 0.0178301851,
+        "cv_f1_mean": 0.4056397469,
+        "cv_f1_std": 0.0163034106,
         "accuracy": 0.7312056738,
-        "precision": 0.6337115073,
-        "recall": 0.3003072197,
-        "f1": 0.4075039083,
-        "roc_auc": 0.7471269965,
-        "average_precision": 0.5663411532,
+        "precision": 0.6384228188,
+        "recall": 0.2922427035,
+        "f1": 0.4009483667,
+        "roc_auc": 0.747129095,
+        "average_precision": 0.5659885486,
         "confusion_matrix": [
           [
-            5404,
-            452
+            5425,
+            431
           ],
           [
-            1822,
-            782
+            1843,
+            761
           ]
         ],
         "explained_variance": null,
@@ -2505,4 +2524,4 @@ window.dashboardData = {
     }
   }
 };
-window.report = {"winner": {"model": "xgboost", "variant": "tuned", "evaluation_set": "test", "accuracy": 0.7497881954, "precision": 0.6088176353, "recall": 0.4745392065, "f1": 0.5333567416, "roc_auc": 0.8032801365, "average_precision": 0.6415391666, "confusion_matrix": [[6446, 976], [1682, 1519]]}, "rows": 10623, "validation": [{"model": "logistic_regression", "variant": "baseline", "f1": 0.4381854437}, {"model": "logistic_regression", "variant": "tuned", "f1": 0.4414615958}, {"model": "decision_tree", "variant": "baseline", "f1": 0.5238095238}, {"model": "decision_tree", "variant": "tuned", "f1": 0.5080879303}, {"model": "xgboost", "variant": "baseline", "f1": 0.4965346535}, {"model": "xgboost", "variant": "tuned", "f1": 0.5518898842}]};
+window.report = {"winner": {"model": "xgboost", "variant": "tuned", "evaluation_set": "test", "accuracy": 0.7544949638, "precision": 0.6163201255, "recall": 0.49078413, "f1": 0.5464347826, "roc_auc": 0.803399171, "average_precision": 0.6430419608, "confusion_matrix": [[6444, 978], [1630, 1571]]}, "rows": 10623, "validation": [{"model": "logistic_regression", "variant": "baseline", "f1": 0.4376247505}, {"model": "logistic_regression", "variant": "tuned", "f1": 0.4417330677}, {"model": "decision_tree", "variant": "baseline", "f1": 0.5238095238}, {"model": "decision_tree", "variant": "tuned", "f1": 0.5080879303}, {"model": "xgboost", "variant": "baseline", "f1": 0.5011032116}, {"model": "xgboost", "variant": "tuned", "f1": 0.5477124183}]};

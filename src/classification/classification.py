@@ -249,10 +249,13 @@ def train_classification(model="all"):
         probabilities = pipeline.predict_proba(splits.X_val)[:, 1]
 
         artifact_path = get_artifact_path(model_name, "baseline", run_id=run_id)
-        save_artifact(pipeline, artifact_path)
+        canonical_path = get_artifact_path(model_name, "baseline")
+        save_artifact(pipeline, canonical_path)
+        shutil.copyfile(canonical_path, artifact_path)
 
         metrics = {
             "task": "classification",
+            "run_id": run_id,
             "model": model_name,
             "variant": "baseline",
             "evaluation_set": "validation",
@@ -319,10 +322,13 @@ def tune_classification(model="all", cv=5, n_iter=20):
         probabilities = best_pipeline.predict_proba(splits.X_val)[:, 1]
 
         artifact_path = get_artifact_path(model_name, "tuned", run_id=run_id)
-        save_artifact(best_pipeline, artifact_path)
+        canonical_path = get_artifact_path(model_name, "tuned")
+        save_artifact(best_pipeline, canonical_path)
+        shutil.copyfile(canonical_path, artifact_path)
 
         metrics = {
             "task": "classification",
+            "run_id": run_id,
             "model": model_name,
             "variant": "tuned",
             "evaluation_set": "validation",
@@ -364,6 +370,8 @@ def evaluate_classification(model="all", variant="tuned", source_run_id=None):
 
         metrics = {
             "task": "classification",
+            "run_id": run_id,
+            "source_run_id": source_run_id,
             "model": model_name,
             "variant": variant,
             "evaluation_set": "test",
@@ -532,8 +540,7 @@ def compare_classification_reducers(model="all", pca_variance=.95, single=False)
                     pca.explained_variance_ratio_.sum()
                 )
 
-            if not single:
-                save_artifact(pipeline, get_artifact_path(model_name, reducer_name))
+            save_artifact(pipeline, get_artifact_path(model_name, reducer_name))
 
             results.append(metrics)
 
@@ -567,6 +574,6 @@ def compare_classification_reducers(model="all", pca_variance=.95, single=False)
 
 if __name__ == "__main__":
     train_classification("all")
-    tune_classification("all", cv=3, n_iter=10)
-    compare_classification_reducers("all", single=True)
+    tune_classification("all", cv=5, n_iter=20)
+    compare_classification_reducers("all")
 

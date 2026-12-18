@@ -1,0 +1,48 @@
+{
+  "task": "classification",
+  "run_id": "20261218_162707",
+  "model": "xgboost",
+  "variant": "baseline",
+  "evaluation_set": "validation",
+  "training_time_seconds": 2.669748599997547,
+  "cv_f1_mean": 0.4907082470625742,
+  "cv_f1_std": 0.007463691242571234,
+  "features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateWeekNumber",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "StaysInWeekNights",
+    "Adults",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "CustomerType"
+  ],
+  "artifact_path": "artifacts/classification/xgboost/baseline_20261218_162707.joblib.gz",
+  "accuracy": 0.7594562647754137,
+  "precision": 0.6928813559322033,
+  "recall": 0.3924731182795699,
+  "f1": 0.5011032115714636,
+  "roc_auc": 0.8164851075058968,
+  "average_precision": 0.6716595551316376,
+  "confusion_matrix": [
+    [
+      5403,
+      453
+    ],
+    [
+      1582,
+      1022
+    ]
+  ]
+}

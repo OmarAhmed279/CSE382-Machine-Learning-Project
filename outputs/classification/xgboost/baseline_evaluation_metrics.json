@@ -1,0 +1,22 @@
+{
+  "model": "xgboost",
+  "variant": "baseline",
+  "evaluation_set": "test",
+  "artifact_path": "artifacts/classification/xgboost/baseline_20261218_162707.joblib.gz",
+  "accuracy": 0.759013461357432,
+  "precision": 0.676974047487576,
+  "recall": 0.3830053108403624,
+  "f1": 0.48922585794094176,
+  "roc_auc": 0.808343774105219,
+  "average_precision": 0.6481912227210972,
+  "confusion_matrix": [
+    [
+      6837,
+      585
+    ],
+    [
+      1975,
+      1226
+    ]
+  ]
+}

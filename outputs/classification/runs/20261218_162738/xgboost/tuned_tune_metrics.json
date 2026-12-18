@@ -1,0 +1,58 @@
+{
+  "task": "classification",
+  "run_id": "20261218_162738",
+  "model": "xgboost",
+  "variant": "tuned",
+  "evaluation_set": "validation",
+  "cv_folds": 5,
+  "n_iter": 20,
+  "best_params": {
+    "model__colsample_bytree": 1.0,
+    "model__learning_rate": 0.18631003721334807,
+    "model__max_depth": 9,
+    "model__min_child_weight": 5,
+    "model__n_estimators": 266,
+    "model__subsample": 0.8
+  },
+  "best_cv_f1": 0.5400225336605532,
+  "cv_f1_std": 0.012241575168494705,
+  "training_time_seconds": 336.50002320000203,
+  "features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateWeekNumber",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "StaysInWeekNights",
+    "Adults",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "CustomerType"
+  ],
+  "artifact_path": "artifacts/classification/xgboost/tuned_20261218_162738.joblib.gz",
+  "accuracy": 0.7546099290780142,
+  "precision": 0.6329305135951662,
+  "recall": 0.4827188940092166,
+  "f1": 0.5477124183006536,
+  "roc_auc": 0.8113468442308178,
+  "average_precision": 0.6627700900130138,
+  "confusion_matrix": [
+    [
+      5127,
+      729
+    ],
+    [
+      1347,
+      1257
+    ]
+  ]
+}

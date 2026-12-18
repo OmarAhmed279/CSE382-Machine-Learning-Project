@@ -5,7 +5,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from src.classification import classification as c
-from src.classification.reporting import selected
+from src.classification.reporting import latest_metrics, selected
 from src.features.features import FUTURE_OR_OUTCOME_COLUMNS, ID_COLUMNS
 
 
@@ -30,12 +30,24 @@ class ClassificationChecks(unittest.TestCase):
 
     def test_search_and_selection(self):
         for name in c.available_models():
-            df = pd.read_csv(c.OUT/f"{name}_search.csv")
-            scores = df[[f"split{i}_test_score" for i in range(5)]]
-            self.assertEqual(scores.shape,(20,5))
+            tuned = latest_metrics(name, "tuned")
+            run_id = tuned.get("run_id")
+            if run_id:
+                search_path = c.OUT / "runs" / run_id / name / "search_results.csv"
+            else:
+                candidates = sorted(c.OUT.glob(f"runs/*/{name}/search_results.csv"))
+                self.assertTrue(candidates, f"Missing search results for {name}")
+                search_path = candidates[-1]
+            df = pd.read_csv(search_path)
+            split_cols = sorted(
+                col for col in df.columns
+                if col.startswith("split") and col.endswith("_test_score")
+            )
+            self.assertEqual(len(split_cols), tuned["cv_folds"])
+            self.assertEqual(len(df), tuned["n_iter"])
+            scores = df[split_cols]
             self.assertTrue(np.isfinite(scores).all().all())
-            params = json.loads((c.OUT/name/"tuned_tune_metrics.json").read_text())
-            self.assertAlmostEqual(scores.mean(axis=1).max(),params["best_cv_f1"])
+            self.assertAlmostEqual(scores.mean(axis=1).max(), tuned["best_cv_f1"])
         table = pd.read_csv(c.OUT/"model_comparison.csv")
         self.assertEqual(len(table),6)
         self.assertAlmostEqual(table.f1.max(),selected()["validation_f1"])

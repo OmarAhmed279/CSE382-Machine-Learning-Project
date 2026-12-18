@@ -1,0 +1,48 @@
+{
+  "task": "classification",
+  "run_id": "20261218_162707",
+  "model": "logistic_regression",
+  "variant": "baseline",
+  "evaluation_set": "validation",
+  "training_time_seconds": 1.3367634999958682,
+  "cv_f1_mean": 0.42356171027020073,
+  "cv_f1_std": 0.0044218399376318345,
+  "features": [
+    "LeadTime",
+    "ArrivalDateYear",
+    "ArrivalDateWeekNumber",
+    "ArrivalDateDayOfMonth",
+    "StaysInWeekendNights",
+    "StaysInWeekNights",
+    "Adults",
+    "Children",
+    "Babies",
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "ReservedRoomType",
+    "CustomerType"
+  ],
+  "artifact_path": "artifacts/classification/logistic_regression/baseline_20261218_162707.joblib.gz",
+  "accuracy": 0.7335697399527187,
+  "precision": 0.6246438746438746,
+  "recall": 0.33678955453149,
+  "f1": 0.437624750499002,
+  "roc_auc": 0.7560782250719783,
+  "average_precision": 0.5805263685211369,
+  "confusion_matrix": [
+    [
+      5329,
+      527
+    ],
+    [
+      1727,
+      877
+    ]
+  ]
+}

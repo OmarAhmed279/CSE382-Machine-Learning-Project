@@ -187,12 +187,46 @@ def _regression_snapshot() -> dict[str, Any]:
     }
 
 
+def _classification_runs_snapshot() -> list[dict[str, Any]]:
+    """Fallback validation table from raw run metrics when compare has not run."""
+    runs = OUTPUTS / "classification" / "runs"
+    rows: list[dict[str, Any]] = []
+    for model in CLASSIFICATION_MODELS:
+        for variant, mode in (("baseline", "training"), ("tuned", "tune")):
+            candidates: list[Path] = []
+            if runs.is_dir():
+                candidates.extend(
+                    sorted(runs.glob(f"*/{model}/{variant}_{mode}_metrics.json"), reverse=True)
+                )
+            candidates.append(
+                OUTPUTS / "classification" / model / f"{variant}_{mode}_metrics.json"
+            )
+            for path in candidates:
+                data = _read_json(path)
+                if not isinstance(data, dict) or "f1" not in data or "roc_auc" not in data:
+                    continue
+                if data.get("evaluation_set", "validation") != "validation":
+                    continue
+                row = dict(data)
+                row.setdefault("cv_f1_mean", data.get("best_cv_f1"))
+                row["evaluation_set"] = "validation"
+                rows.append(row)
+                break
+    return rows
+
+
 def _classification_snapshot() -> dict[str, Any]:
     validation = _read_csv(OUTPUTS / "classification" / "model_comparison.csv")
+    if not validation:
+        validation = _classification_runs_snapshot()
     test = _read_csv(OUTPUTS / "classification" / "final_test_comparison.csv")
     pca_lda = _read_csv(
         OUTPUTS / "classification" / "dimensionality_comparison.csv"
     )
+    if not pca_lda:
+        pca_lda = _read_json(OUTPUTS / "classification" / "pca_lda_comparison.json", [])
+        if not isinstance(pca_lda, list):
+            pca_lda = []
     selected = _read_json(OUTPUTS / "classification" / "selected_model.json")
     audit = _read_json(OUTPUTS / "classification" / "audit.json", {})
 
@@ -231,6 +265,14 @@ def _classification_snapshot() -> dict[str, Any]:
             ),
             None,
         )
+    if not test:
+        for model in CLASSIFICATION_MODELS:
+            for variant in ("baseline", "tuned"):
+                data = _read_json(
+                    OUTPUTS / "classification" / model / f"{variant}_evaluation_metrics.json"
+                )
+                if isinstance(data, dict):
+                    test.append(data)
     if selected_test is None and isinstance(selected, dict):
         model, variant = selected.get("model"), selected.get("variant")
         if model and variant:
@@ -246,6 +288,8 @@ def _classification_snapshot() -> dict[str, Any]:
                 selected_test["artifact_exists"] = _artifact_exists(
                     f"artifacts/classification/{model}/{variant}.joblib.gz"
                 )
+    if not test and isinstance(selected_test, dict):
+        test = [selected_test]
 
     plots = {}
     for name in (

@@ -1,0 +1,22 @@
+{
+  "model": "logistic_regression",
+  "variant": "tuned",
+  "evaluation_set": "test",
+  "artifact_path": "artifacts/classification/logistic_regression/tuned_20261218_162738.joblib.gz",
+  "accuracy": 0.7301139037936553,
+  "precision": 0.5964203233256351,
+  "recall": 0.32271165260855983,
+  "f1": 0.4188120818974255,
+  "roc_auc": 0.7490085370620253,
+  "average_precision": 0.5565372697244333,
+  "confusion_matrix": [
+    [
+      6723,
+      699
+    ],
+    [
+      2168,
+      1033
+    ]
+  ]
+}

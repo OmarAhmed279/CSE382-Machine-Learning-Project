@@ -1,0 +1,22 @@
+{
+  "model": "logistic_regression",
+  "variant": "baseline",
+  "evaluation_set": "test",
+  "artifact_path": "artifacts/classification/logistic_regression/baseline_20261218_162707.joblib.gz",
+  "accuracy": 0.7295490915937117,
+  "precision": 0.5950173812282734,
+  "recall": 0.32083723836301153,
+  "f1": 0.41688654353562005,
+  "roc_auc": 0.7493311255551962,
+  "average_precision": 0.5558785313179535,
+  "confusion_matrix": [
+    [
+      6723,
+      699
+    ],
+    [
+      2174,
+      1027
+    ]
+  ]
+}

@@ -1,6 +1,6 @@
-# Task B · Booking cancellation
+# Task B — Booking cancellation
 
-**Deploy tuned XGBoost.** It had the highest validation F1 (0.5519) of the six candidates. At the default decision boundary it detected 1,519 of 3,201 cancellations on the held-out set. Its recall of 47.45% limits its usefulness as a sole trigger for intervention.
+**Deploy tuned XGBoost.** It had the highest validation F1 (0.5477) of the six candidates. At the default decision boundary it detected 1,571 of 3,201 cancellations on the held-out set. Its recall of 49.08% limits its usefulness as a sole trigger for intervention.
 
 ## Leakage audit
 
@@ -33,20 +33,20 @@ Each baseline and reducer used the same five shuffled GroupKFold partitions as t
 
 | Model | Version | CV F1 ± SD | Validation F1 | Validation AUC | Seconds |
 |---|---|---:|---:|---:|---:|
-| Logistic regression | Baseline | .4240 ± .0047 | .4382 | .7561 | 1.91 |
-| Logistic regression | Tuned | .4259 ± .0041 | .4415 | .7546 | 46.71 |
-| Decision tree | Baseline | .5055 ± .0108 | .5238 | .6595 | 1.34 |
-| Decision tree | Tuned | .5055 ± .0111 | .5081 | .7252 | 18.25 |
-| XGBoost | Baseline | .4945 ± .0086 | .4965 | .8170 | 3.02 |
-| XGBoost | Tuned | .5409 ± .0119 | .5519 | .8092 | 85.18 |
+| Logistic regression | Baseline | .4236 ± .0044 | .4376 | .7561 | 1.34 |
+| Logistic regression | Tuned | .4260 ± .0040 | .4417 | .7552 | 110.49 |
+| Decision tree | Baseline | .5055 ± .0108 | .5238 | .6595 | 0.89 |
+| Decision tree | Tuned | .5055 ± .0111 | .5081 | .7252 | 67.44 |
+| XGBoost | Baseline | .4907 ± .0075 | .5011 | .8165 | 2.67 |
+| XGBoost | Tuned | .5400 ± .0122 | .5477 | .8113 | 336.50 |
 
-Seconds measure a single baseline fit or a full search with refit, on a machine running concurrent tasks. The logistic baseline uses C=1 and up to 1,000 iterations. The tree uses sklearn defaults. The XGBoost baseline uses 200 trees, depth 6 and learning rate 0.1.
+Seconds measure a single baseline fit or a full search with refit. The logistic baseline uses C=1 and up to 1,000 iterations. The tree uses sklearn defaults. The XGBoost baseline uses 200 trees, depth 6 and learning rate 0.1.
 
-- Logistic regression searched C log-uniformly from 0.001 to 100 with lbfgs. Best C was 56.6985.
-- The tree searched gini or entropy, depths 4, 6, 10, 16, 25 or unrestricted, minimum split sizes 2–29 and minimum leaves 1–19. The winning CV setting used entropy, unrestricted depth, split size 3 and leaf size 6. Validation F1 declined despite a higher AUC.
-- XGBoost searched 100–399 trees, depths 3–9, log-uniform learning rate 0.01–0.3, minimum child weight 1–9 and row and column fractions each from 0.6, 0.8 or 1.0. The best configuration used 266 trees, depth 9, learning rate 0.18631, child weight 5, row fraction 0.8 and all columns.
+- Logistic regression searched C log-uniformly from 0.001 to 100 with lbfgs. Best C was 4.5706.
+- The tree searched gini or entropy, depths 4, 6, 10, 16, 25 or unrestricted, minimum split sizes 2-29 and minimum leaves 1-19. The winning CV setting used entropy, unrestricted depth, split size 3 and leaf size 6. Validation F1 declined despite a higher AUC.
+- XGBoost searched 100-399 trees, depths 3-9, log-uniform learning rate 0.01-0.3, minimum child weight 1-9 and row and column fractions each from 0.6, 0.8 or 1.0. The best configuration used 266 trees, depth 9, learning rate 0.18631, child weight 5, row fraction 0.8 and all columns.
 
-The [validation table](../outputs/classification/model_comparison.csv) includes precision, recall and confusion matrices. Each family has a search CSV with all parameter draws and fold scores.
+The [validation table](../outputs/classification/model_comparison.csv) includes precision, recall and confusion matrices. Each family's run stores a `search_results.csv` under `outputs/classification/runs/20261218_162738/<model>/` with all parameter draws and fold scores; the latest search run for these results is `20261218_162738`.
 
 ## Dimensionality reduction
 
@@ -54,9 +54,9 @@ PCA retained the smallest number of components exceeding 95% variance, reducing 
 
 | Validation F1 | Original | PCA | LDA |
 |---|---:|---:|---:|
-| Logistic regression | .4382 | .3801 | .4348 |
+| Logistic regression | .4376 | .3801 | .4348 |
 | Decision tree | .5238 | .4758 | .4224 |
-| XGBoost | .4965 | .4716 | .4075 |
+| XGBoost | .5011 | .4728 | .4009 |
 
 All three performed best on original columns. Preserving most variance did not preserve all predictive information. LDA was close for logistic regression but restricted the trees to a single axis. See the [nine experiments](../outputs/classification/dimensionality_comparison.csv).
 
@@ -64,14 +64,14 @@ All three performed best on original columns. Preserving most variance did not p
 
 | Model | Version | Accuracy | Precision | Recall | F1 | ROC-AUC | Average precision |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Logistic regression | Baseline | .7295 | .5950 | .3208 | .4169 | .7494 | .5559 |
-| Logistic regression | Tuned | .7298 | .5951 | .3236 | .4193 | .7491 | .5566 |
+| Logistic regression | Baseline | .7295 | .5950 | .3208 | .4169 | .7493 | .5559 |
+| Logistic regression | Tuned | .7301 | .5964 | .3227 | .4188 | .7490 | .5565 |
 | Decision tree | Baseline | .7040 | .5089 | .5089 | .5089 | .6520 | .4100 |
 | Decision tree | Tuned | .7133 | .5277 | .4605 | .4918 | .7170 | .5055 |
-| XGBoost | Baseline | .7565 | .6725 | .3739 | .4806 | .8086 | .6477 |
-| **XGBoost** | **Tuned** | **.7498** | **.6088** | **.4745** | **.5334** | **.8033** | **.6415** |
+| XGBoost | Baseline | .7590 | .6770 | .3830 | .4892 | .8083 | .6482 |
+| **XGBoost** | **Tuned** | **.7545** | **.6163** | **.4908** | **.5464** | **.8034** | **.6430** |
 
-Tuning XGBoost caught 322 more cancellations at the cost of 393 additional false alarms. The selected model correctly classified 6,446 kept bookings, flagged 976 kept bookings and missed 1,682 cancellations. Its F1 gain came from higher recall, while precision and ROC-AUC declined. Any threshold adjustment needs a new development evaluation. No model or threshold was changed after examining these results.
+Tuning XGBoost caught 345 more cancellations at the cost of 393 additional false alarms. The selected model correctly classified 6,444 kept bookings, flagged 978 kept bookings and missed 1,630 cancellations. Its F1 gain came from higher recall, while precision and ROC-AUC declined. Any threshold adjustment needs a new development evaluation. No model or threshold was changed after examining these results.
 
 ![Confusion matrices](../outputs/classification/confusion_matrix.png)
 ![ROC curves](../outputs/classification/roc_curve.png)

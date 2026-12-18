@@ -1,5 +1,5 @@
 window.dashboardData = {
-  "generated_at": "2026-12-18T14:37:52+00:00",
+  "generated_at": "2026-12-18T18:01:30+00:00",
   "dataset": {
     "summary": {
       "rows": 79330,

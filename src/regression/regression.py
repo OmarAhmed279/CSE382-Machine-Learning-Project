@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from time import perf_counter
 
 import joblib
 import numpy as np
@@ -14,7 +15,7 @@ from sklearn.decomposition import PCA
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import SGDRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import RandomizedSearchCV
+from sklearn.model_selection import cross_val_score, KFold, RandomizedSearchCV
 from sklearn.pipeline import Pipeline
 
 from src.config import RANDOM_STATE
@@ -34,15 +35,12 @@ REGRESSION_MODELS: dict[str, ModelSpecification] = {
         TaskType.REGRESSION,
         lambda: SGDRegressor(random_state=RANDOM_STATE),
         {
-            "model__loss": ["squared_error", "huber", "epsilon_insensitive"],
-            "model__epsilon": loguniform(0.1, 10.0),
-            "model__penalty": [None, "l2", "l1", "elasticnet"],
-            "model__alpha": loguniform(1e-5, 1e-1),
-            "model__l1_ratio": uniform(0.0, 1.0),
-            "model__learning_rate": ["constant", "invscaling", "adaptive"],
-            "model__eta0": loguniform(1e-4, 1e-1),
-            "model__power_t": uniform(0.1, 0.5),
-            "pca__n_components": [None, 0.85, 0.90, 0.95, 0.99],
+            "model__penalty": ["l2", "elasticnet"],
+            "model__alpha": loguniform(1e-5, 1e-2),
+            "model__l1_ratio": uniform(0.0, 0.5),
+            "model__learning_rate": ["invscaling", "adaptive"],
+            "model__eta0": loguniform(1e-3, 5e-2),
+            "pca__n_components": [None, 0.95],
         },
     ),
     "hist_gradient_boosting": ModelSpecification(
@@ -50,13 +48,12 @@ REGRESSION_MODELS: dict[str, ModelSpecification] = {
         TaskType.REGRESSION,
         lambda: HistGradientBoostingRegressor(random_state=RANDOM_STATE),
         {
-            "model__learning_rate": loguniform(0.01, 0.2),
-            "model__max_iter": randint(150, 500),
-            "model__max_leaf_nodes": randint(15, 127),
-            "model__min_samples_leaf": randint(10, 80),
-            "model__l2_regularization": loguniform(1e-4, 10.0),
-            "model__max_bins": [128, 255],
-            "pca__n_components": [None, 0.85, 0.90, 0.95, 0.99],
+            "model__learning_rate": loguniform(0.03, 0.15),
+            "model__max_iter": randint(200, 600),
+            "model__max_leaf_nodes": randint(31, 127),
+            "model__min_samples_leaf": randint(5, 30),
+            "model__l2_regularization": loguniform(1e-4, 5.0),
+            "pca__n_components": [None, 0.95],
         },
     ),
     "random_forest": ModelSpecification(
@@ -64,13 +61,13 @@ REGRESSION_MODELS: dict[str, ModelSpecification] = {
         TaskType.REGRESSION,
         lambda: RandomForestRegressor(random_state=RANDOM_STATE, n_jobs=1),
         {
-            "model__n_estimators": randint(100, 200),
-            "model__max_depth": [10, 15, 20],
-            "model__min_samples_split": randint(5, 20),
-            "model__min_samples_leaf": randint(4, 20),
-            "model__max_features": ["sqrt", 0.3, 0.5],
-            "model__max_samples": [0.6, 0.8, None],
-            "pca__n_components": [None, 0.85, 0.90, 0.95, 0.99],
+            "model__n_estimators": [100, 150, 200],
+            "model__max_depth": [20, 30, None],
+            "model__min_samples_split": [2, 5, 10],
+            "model__min_samples_leaf": [1, 2, 4],
+            "model__max_features": [0.5, 0.7, 1.0],
+            "model__max_samples": [0.8, None],
+            "pca__n_components": [None, 0.95],
         },
     ),
 }
@@ -101,8 +98,10 @@ def build_pipeline(estimator: BaseEstimator, n_components: int | float | None = 
     steps.append(("model", estimator))
     return Pipeline(steps)
 
+def folds(n=5):
+    return KFold(n_splits=n, shuffle=True, random_state=RANDOM_STATE)
 
-def _build_search_pipeline(spec: ModelSpecification) -> Pipeline:
+def build_search_pipeline(spec: ModelSpecification) -> Pipeline:
     needs_pca = any(key.startswith("pca__") for key in spec.param_grid)
     return build_pipeline(spec.build(), n_components=0.95 if needs_pca else None)
 
@@ -145,13 +144,17 @@ def resolve_model_names(model: str) -> list[str]:
     return [model]
 
 
-def train_regression(model: str = "all") -> list[dict]:
+def train_regression(model: str = "all", PCA: bool = False) -> list[dict]:
     splits, features = load_regression_splits()
     results = []
 
     for model_name in resolve_model_names(model):
+        print(f"Running {model_name}")
         spec = REGRESSION_MODELS[model_name]
-        pipeline = build_pipeline(spec.build())
+        if PCA:
+            pipeline = build_pipeline(spec.build(), n_components=0.95)
+        else:
+            pipeline = build_pipeline(spec.build(), n_components=None)
         pipeline.fit(splits.X_train, splits.y_train)
 
         artifact_path = get_artifact_path(model_name, "baseline")
@@ -183,14 +186,15 @@ def train_regression(model: str = "all") -> list[dict]:
     return results
 
 
-def tune_regression(model: str = "all", cv: int = 5, n_iter: int = 30) -> list[dict]:
+def tune_regression(model: str = "all", cv: int = 5, n_iter: int = 45) -> list[dict]:
     splits, features = load_regression_splits()
     results = []
 
     for model_name in resolve_model_names(model):
+        print(f"Running {model_name}")
         spec = REGRESSION_MODELS[model_name]
         search = RandomizedSearchCV(
-            estimator=_build_search_pipeline(spec),
+            estimator=build_search_pipeline(spec),
             param_distributions=spec.param_grid,
             n_iter=n_iter,
             scoring="neg_mean_squared_error",
@@ -284,6 +288,86 @@ def predict_regression(input_data: pd.DataFrame, model: str = "linear_regression
     features = REGRESSION_NUMERIC + REGRESSION_CATEGORICAL
     return pipeline.predict(input_data[features])
 
+def compare_regression_reducers(model: str = "all", pca_n_components: int | float = 0.95, cv: int = 5) -> list[dict]:
+    splits, features = load_regression_splits()
+
+    reducers: dict[str, int | float | None] = {
+        "original": None,
+        "pca": pca_n_components,
+    }
+
+    cv_splitter = folds(n=cv)
+
+    results = []
+
+    for model_name in resolve_model_names(model):
+        spec = REGRESSION_MODELS[model_name]
+
+        for reducer_name, n_components in reducers.items():
+            print(f"Running {model_name} - {reducer_name}")
+            pipeline = build_pipeline(spec.build(), n_components=n_components)
+
+            start = perf_counter()
+            scores = cross_val_score(
+                pipeline,
+                splits.X_train,
+                splits.y_train,
+                cv=cv_splitter,
+                scoring="neg_mean_squared_error",
+                n_jobs=1,
+            )
+            pipeline.fit(splits.X_train, splits.y_train)
+            elapsed = perf_counter() - start
+
+            val_preds = pipeline.predict(splits.X_val)
+            artifact_path = get_artifact_path(model_name, reducer_name)
+            save_artifact(pipeline, artifact_path)
+
+            metrics = {
+                "task": "regression",
+                "mode": "compare_reducers",
+                "model": model_name,
+                "variant": reducer_name,
+                "representation": reducer_name,
+                "random_state": RANDOM_STATE,
+                "split_rows": {
+                    "train": len(splits.X_train),
+                    "validation": len(splits.X_val),
+                    "test": len(splits.X_test),
+                },
+                "cv_folds": cv,
+                "cv_and_fit_seconds": float(elapsed),
+                "components": int(pipeline[:-1].transform(splits.X_val.iloc[:1]).shape[1]),
+                "cv_neg_mse_mean": float(scores.mean()),
+                "cv_neg_mse_std": float(scores.std()),
+                **compute_metrics(splits.y_val, val_preds),
+                "features": features,
+                "artifact_path": artifact_path.relative_to(PROJECT_ROOT).as_posix(),
+            }
+
+            if reducer_name == "pca":
+                pca = pipeline.named_steps["pca"]
+                metrics["components"] = int(pca.n_components_)
+                metrics["explained_variance"] = float(pca.explained_variance_ratio_.sum())
+
+            metrics_path = get_metrics_path(
+                model_name, variant=reducer_name, mode="compare_reducers"
+            )
+            save_metrics(metrics, metrics_path)
+            results.append(metrics)
+
+    output_dir = PROJECT_ROOT / "outputs" / "regression"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    df = pd.DataFrame(results)
+    csv_path = output_dir / "dimensionality_comparison.csv"
+    json_path = output_dir / "dimensionality_comparison.json"
+
+    df.to_csv(csv_path, index=False)
+    json_path.write_text(json.dumps(results, indent=2), encoding="utf-8", newline="\n")
+    print(df)
+
+    return results
 
 if __name__ == "__main__":
     tune_regression("all")

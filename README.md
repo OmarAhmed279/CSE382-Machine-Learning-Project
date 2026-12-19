@@ -1,12 +1,12 @@
 # CSE382 City Hotel Machine Learning Project
 
-City Hotel uses the bundled `data/H2.csv` for ADR regression, booking cancellation classification and customer segmentation. See [Task B results and leakage audit](docs/CLASSIFICATION.md) and the [historical Milestone 1 report](docs/MILESTONE1_REPORT.md).
+City Hotel uses the bundled `data/H2.csv` for ADR regression, booking cancellation classification and customer segmentation. See the [final report](docs/CSE382_CityML_Final_Report.pdf) and the saved result tables under `outputs/`.
 
 GitHub repository: https://github.com/OmarAhmed279/CSE382-Machine-Learning-Project
 
 **Submitted commit:** `cae8f64f0041d36764f32534d4a14757d252e607`
 
-> [Project review](docs/PROJECT_REVIEW.md) and [testing report](docs/TESTING.md) are historical notes from earlier verification runs; use the latest files under `outputs/` and [docs/CLASSIFICATION.md](docs/CLASSIFICATION.md) for current results.
+> The final report PDF is the retained documentation artifact under `docs/`. Current metrics, tables, plots, leakage audit results and model selections are stored under `outputs/`.
 
 ## Team members
 - Omar Ahmed Hussien Ahmed Hussien: 24P0081
@@ -20,8 +20,8 @@ GitHub repository: https://github.com/OmarAhmed279/CSE382-Machine-Learning-Proje
 | Area | Current result | Where it is stored |
 |---|---|---|
 | Dataset | H2 City Hotel: 79,330 rows × 31 columns; 25,902 raw duplicate rows; 53,043 bookings after cleaning/invalid removal; regression uses 52,320 rows after the ADR domain rule | `data/H2.csv`, `outputs/eda_summary.json`, `outputs/eda_*.csv`, `outputs/eda_overview.png` |
-| Regression (validation) | Best validation model: `random_forest` baseline — MAE 10.2629, RMSE 16.5658, R² 0.8226. All three families have baseline and tuned validation results | `outputs/regression/<model>/baseline_training_metrics.json`, `tuned_tune_metrics.json` |
-| Regression (locked test) | Baseline test metrics exist for all three models (`random_forest` baseline: MAE 10.3170, RMSE 17.3513, R² 0.8095). Tuned locked-test metrics and a saved regression selection file are still incomplete | `outputs/regression/<model>/baseline_evaluate_metrics.json` |
+| Regression (validation) | Selected by validation-only criterion (lowest validation RMSE): `random_forest` baseline — MAE 10.2629, RMSE 16.5658, R² 0.8226. All three families have baseline and tuned validation results | `outputs/regression/selected_model.json`, `outputs/regression/<model>/baseline_training_metrics.json`, `tuned_tune_metrics.json` |
+| Regression (locked test) | Baseline test metrics exist for all three models (`random_forest` baseline: MAE 10.3170, RMSE 17.3513, R² 0.8095). Tuned locked-test metrics remain missing for all three tuned variants | `outputs/regression/<model>/baseline_evaluate_metrics.json` |
 | Classification | Selected: tuned `xgboost` by validation F1. Validation F1 0.5477, ROC-AUC 0.8113; locked-test F1 0.5464, recall 0.4908, ROC-AUC 0.8034 | `outputs/classification/model_comparison.csv`, `final_test_comparison.csv`, `selected_model.json` |
 | PCA / LDA | 204 encoded columns → 30 PCA components (95.0007% variance); binary LDA uses 1 component. Original features perform best in the reported classification comparison; a regression original-vs-PCA comparison is also stored | `outputs/classification/dimensionality_comparison.csv`, `outputs/regression/dimensionality_comparison.csv` |
 | Clustering | Three algorithms, baseline vs tuned; all tuned winners use k=2. Tuned K-Means silhouette 0.2957 (Davies–Bouldin 1.4889), Agglomerative 0.2954 (1.4847, 5k sample), GMM 0.1385 (2.7880, 20k sample) | `outputs/clustering/comparison.json`, per-algorithm metrics/profiles/plots |
@@ -32,7 +32,7 @@ GitHub repository: https://github.com/OmarAhmed279/CSE382-Machine-Learning-Proje
 - Regression predicts `ADR` from information available when the booking is created.
 - Classification predicts `IsCanceled` when the booking is created using the 19-field booking-time contract.
 - Clustering groups bookings using booking-time attributes only. `IsCanceled` is used only after fitting to help interpret clusters.
-- Test partitions are isolated before final scoring and must not be used for tuning or model selection. Regression uses a fixed 64/16/20 split (seed 42). Classification uses a grouped split introduced in Milestone 2, replacing an earlier row split that had feature-vector overlap; see [docs/CLASSIFICATION.md](docs/CLASSIFICATION.md).
+- Test partitions are isolated before final scoring and must not be used for tuning or model selection. Regression uses a fixed 64/16/20 split (seed 42). Classification uses a grouped split introduced in Milestone 2, replacing an earlier row split that had feature-vector overlap; see the final report PDF and `outputs/classification/audit.json`.
 - `python main.py evaluate` scores frozen/saved models on the locked test partition. It does not retrain or select models.
 - Saved clustering artifacts support out-of-sample assignment through `predict_cluster`: K-Means and GMM use native `predict`, while Agglomerative uses nearest-centroid assignment in the transformed feature space.
 
@@ -67,7 +67,7 @@ The project also includes `pyproject.toml` and `uv.lock` for `uv sync --locked`.
 
 The dashboard is a local web interface served only on `127.0.0.1`. It reads the saved tables and plots under `outputs/` and loads trained pipelines from `artifacts/`; it never trains models while serving requests.
 
-1. Set up the environment with the commands in [Local setup](#local-setup). Make sure the saved artifacts you want to use exist locally. From a fresh checkout, run the training commands in [Rebuild Task A](#rebuild-task-a-regression), [Rebuild Task B](#rebuild-task-b-classification) and [Clustering (Task C)](#clustering-task-c) first. If artifacts are already present on the discussion machine, skip training. Missing variants are marked `(not trained)` in the GUI and the server rejects them with a helpful message.
+1. Set up the environment with the commands in [Local setup](#local-setup). Make sure the saved artifacts you want to use exist locally. From a fresh checkout, run the training commands in [Rebuild Task A](#rebuild-task-a-regression), [Rebuild Task B](#rebuild-task-b-classification) and [Clustering (Task C)](#clustering-task-c) first. If artifacts are already present on the discussion machine, skip training. Missing variants are shown disabled and marked `(not trained)` in the GUI, and the server rejects them with a helpful message.
 
 2. Start the live dashboard from the repository root:
 
@@ -81,7 +81,7 @@ The terminal prints a URL such as `http://127.0.0.1:53000` and opens it in your 
 
 - **Overview / Dataset**: project summary, dataset audit, missing values, cardinality, numeric summary and EDA plot.
 - **Regression**: baseline vs tuned ADR results, tuning details, locked-test results, and a live ADR form that loads a saved regression pipeline.
-- **Classification**: validation/test comparison, tuning details, PCA/LDA comparison, plots, a live cancellation form, and a CSV upload for classification-only batch predictions.
+- **Classification**: validation/test comparison, tuning details, PCA/LDA comparison, plots, a live cancellation form, and a CSV upload for classification-only batch predictions. CSV uploads use the selected deployment model (`outputs/classification/selected_model.json`).
 - **Test cases**: a combined live demo page. Enter booking-time fields (sample values are pre-filled), choose any trained regression and classification model/variant, and click **Run live prediction** to receive both the predicted ADR and cancellation decision/probability. Each run is added to **Saved test case results**. **Load sample booking** restores the sample values, and **Clear results** clears the live table. Under **Batch test cases**, upload a CSV with any number of bookings (up to 10 MiB) to run both saved models on every row and view the live results table. CSV uploads on this page use the regression and classification models currently selected above.
 - **Clustering**: baseline vs tuned clustering comparison, search candidates, cluster profile selector, PCA plots and dendrogram.
 - **Leakage audit**: cleaning and grouped split audit.
@@ -106,7 +106,7 @@ python main.py predict --task regression --model random_forest --variant baselin
 
 The first command loads the validation winner from `outputs/classification/selected_model.json`. The regression commands use the requested saved regression pipeline. No fitting occurs during prediction. `sample_booking.csv` includes extra columns for regression; classification ignores them and requires the 19 headers listed in its training JSON. If a saved artifact is missing, run the corresponding training/tuning command first or choose a model/variant marked ready in the dashboard.
 
-**Known inference limitation:** the command-line `predict_regression` helper currently falls back to the baseline artifact when a requested tuned regression artifact is missing. Until that fallback is removed, do not claim a tuned regression prediction unless the local tuned `.joblib.gz` actually exists. The GUI/test-case endpoint checks artifact existence and returns an error instead. Removing this silent fallback is item 2 of the full-marks plan below.
+**Missing artifacts:** both the CLI helper and the GUI/test-case endpoint raise a clear error when the requested saved model/variant does not exist locally. There is no silent fallback to a different variant. Choose a model/variant marked ready in the dashboard or train/tune the missing variant first.
 
 ## Rebuild Task A (regression)
 
@@ -122,8 +122,8 @@ Notes:
 
 - `train` saves all three baseline pipelines and validation metrics. `tune` saves tuned validation metrics, best parameters and the tuned artifact for each family. All tuned artifacts are local-only and ignored by git.
 - `evaluate --variant baseline` records locked-test metrics for all three baseline models (already present in `outputs/regression/`).
-- `evaluate --variant tuned` requires all three tuned artifacts to exist locally. On the current machine `linear_regression/tuned.joblib.gz` exists, but `hist_gradient_boosting/tuned.joblib.gz` and `random_forest/tuned.joblib.gz` are missing, so retrain them locally with the `tune` command before tuning evaluation/demo. `linear_regression` tuned test metrics have not been generated yet.
-- Regression model selection must use validation only (stated criterion: lowest validation RMSE, tie-break validation R²). Random Forest baseline is the current validation leader. A saved `outputs/regression/selected_model.json` and a combined baseline/tuned comparison table are still required; do not choose a model from test results.
+- `evaluate --variant tuned` requires all three tuned artifacts to exist locally. On the current machine `linear_regression/tuned.joblib.gz` exists, but `hist_gradient_boosting/tuned.joblib.gz` and `random_forest/tuned.joblib.gz` are missing, so retrain them locally with the `tune` command before tuned evaluation/demo. Tuned locked-test metrics have not been generated for any model yet.
+- Regression model selection uses validation only (criterion: lowest validation RMSE, tie-break higher validation R²) and is saved in `outputs/regression/selected_model.json`: Random Forest baseline. Do not choose a model from test results. The dashboard combines the per-model baseline and tuned validation rows into one comparison table.
 
 ## Rebuild Task B (classification)
 

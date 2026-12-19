@@ -84,8 +84,20 @@ function fmtInt(value) {
     : "—";
 }
 
+const TITLE_OVERRIDES = {
+  xgboost: "XGBoost",
+  kmeans: "K-Means",
+  gmm: "GMM",
+  pca: "PCA",
+  lda: "LDA",
+  r2: "R2",
+};
+
 function title(value) {
-  return String(value ?? "")
+  const text = String(value ?? "");
+  const override = TITLE_OVERRIDES[text.toLowerCase()];
+  if (override) return override;
+  return text
     .replaceAll("_", " ")
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
@@ -220,7 +232,7 @@ function renderTuningCards(container, rows, renderExtra) {
       const card = h(
         "div",
         { class: "tuning-card" },
-        h("h4", { text: `${title(row.model)} / ${row.variant || "tuned"}` }),
+        h("h4", { text: `${title(row.model || row.algorithm)} / ${row.variant || "tuned"}` }),
         details
       );
       if (renderExtra) {
@@ -405,6 +417,9 @@ function renderRegression(data) {
   const testRows = regression.test || [];
   const leader = regression.leader || null;
   const finalized = regression.selection_status === "finalized";
+  const missingTestRows = rows.filter(
+    (row) => !testRows.some((testRow) => testRow.model === row.model && testRow.variant === row.variant)
+  );
 
   setText(
     "regression-lead",
@@ -433,7 +448,10 @@ function renderRegression(data) {
       {
         key: "artifact_exists",
         label: "Artifact",
-        render: (row) => h("span", { text: row.artifact_exists ? "ready" : "missing" }),
+        render: (row) => h("span", {
+          class: row.artifact_exists ? "status-ready" : "status-missing",
+          text: row.artifact_exists ? "ready" : "missing",
+        }),
       },
     ],
     rows,
@@ -461,11 +479,21 @@ function renderRegression(data) {
       ],
       testRows
     );
+    if (missingTestRows.length) {
+      byId("regression-test").append(
+        h("p", {
+          class: "empty-state",
+          text: `No locked-test metrics saved for: ${missingTestRows
+            .map((row) => `${title(row.model)} / ${row.variant}`)
+            .join(", ")}. Run \`python main.py evaluate --task regression --model all --variant tuned\` after the tuned artifacts exist locally.`,
+        })
+      );
+    }
   } else {
     byId("regression-test").replaceChildren(
       h("p", {
         class: "empty-state",
-        text: "No locked-test regression evaluation files are committed yet. After selecting a regression model, run `python main.py evaluate --task regression --model all --variant ...`.",
+        text: "No locked-test regression evaluation files were found. Run `python main.py evaluate --task regression --model all --variant baseline`.",
       })
     );
   }
@@ -832,10 +860,23 @@ function collectBooking(container, numericFields) {
 
 function setSelectOptions(select, options, selectedValue) {
   select.replaceChildren(
-    ...options.map((option) => h("option", { value: option.value, text: option.label }))
+    ...options.map((option) =>
+      h("option", {
+        value: option.value,
+        text: option.label,
+        disabled: option.disabled,
+        title: option.title,
+      })
+    )
   );
-  if (selectedValue && options.some((option) => option.value === selectedValue)) {
-    select.value = selectedValue;
+  const requested = options.find(
+    (option) => option.value === selectedValue && !option.disabled
+  );
+  const firstEnabled = options.find((option) => !option.disabled);
+  if (requested) {
+    select.value = requested.value;
+  } else if (firstEnabled) {
+    select.value = firstEnabled.value;
   } else if (options.length) {
     select.value = options[0].value;
   }
@@ -845,8 +886,9 @@ function setupRegressionForm(data) {
   const combos = regressionCombos(data.regression || {});
   const leader = data.regression?.leader;
   const preferredKey = leader ? `${leader.model}::${leader.variant}` : "";
-  const preferred = combos.find((combo) => `${combo.model}::${combo.variant}` === preferredKey)
+  const preferred = combos.find((combo) => `${combo.model}::${combo.variant}` === preferredKey && combo.artifact_exists)
     || combos.find((combo) => combo.artifact_exists)
+    || combos.find((combo) => `${combo.model}::${combo.variant}` === preferredKey)
     || combos[0];
   const modelSelect = byId("regression-model");
   const variantSelect = byId("regression-variant");
@@ -860,6 +902,8 @@ function setupRegressionForm(data) {
       variants.map((combo) => ({
         value: combo.variant,
         label: `${combo.variant}${combo.artifact_exists ? "" : " (not trained)"}`,
+        disabled: !combo.artifact_exists,
+        title: combo.artifact_exists ? undefined : "Artifact is not available locally. Train or tune this variant first.",
       })),
       preferredVariant
     );
@@ -933,8 +977,9 @@ function setupClassificationForm(data) {
   const combos = classificationCombos(data.classification || {});
   const selected = data.classification?.selected;
   const preferredKey = selected ? `${selected.model}::${selected.variant}` : "";
-  const preferred = combos.find((combo) => `${combo.model}::${combo.variant}` === preferredKey)
+  const preferred = combos.find((combo) => `${combo.model}::${combo.variant}` === preferredKey && combo.artifact_exists)
     || combos.find((combo) => combo.artifact_exists)
+    || combos.find((combo) => `${combo.model}::${combo.variant}` === preferredKey)
     || combos[0];
   const modelSelect = byId("classification-model");
   const variantSelect = byId("classification-variant");
@@ -948,6 +993,8 @@ function setupClassificationForm(data) {
       variants.map((combo) => ({
         value: combo.variant,
         label: `${combo.variant}${combo.artifact_exists ? "" : " (not trained)"}`,
+        disabled: !combo.artifact_exists,
+        title: combo.artifact_exists ? undefined : "Artifact is not available locally. Train or tune this variant first.",
       })),
       preferredVariant
     );
@@ -992,7 +1039,9 @@ function setupClassificationForm(data) {
     csvAnswer.textContent = "Offline snapshot - no live inference.";
   } else {
     csv.hidden = false;
-    csvHelp.textContent = "Select a CSV with any number of bookings (up to 10 MiB).";
+    csvHelp.textContent = selected
+      ? `CSV predictions use the selected deployment model (${title(selected.model)} / ${selected.variant}). Upload a CSV with any number of bookings (up to 10 MiB).`
+      : "Upload a CSV with any number of bookings (up to 10 MiB).";
     csvAnswer.textContent = "";
   }
 
@@ -1060,6 +1109,8 @@ function setupModelVariantSelects(combos, preferred, modelSelect, variantSelect)
       variants.map((combo) => ({
         value: combo.variant,
         label: `${combo.variant}${combo.artifact_exists ? "" : " (not trained)"}`,
+        disabled: !combo.artifact_exists,
+        title: combo.artifact_exists ? undefined : "Artifact is not available locally. Train or tune this variant first.",
       })),
       preferredVariant
     );

@@ -1,5 +1,5 @@
 window.dashboardData = {
-  "generated_at": "2026-12-18T18:01:30+00:00",
+  "generated_at": "2026-12-19T17:46:09+00:00",
   "dataset": {
     "summary": {
       "rows": 79330,
@@ -914,7 +914,137 @@ window.dashboardData = {
         "artifact_exists": false
       }
     ],
-    "test": [],
+    "test": [
+      {
+        "task": "regression",
+        "mode": "evaluate",
+        "model": "linear_regression",
+        "variant": "baseline",
+        "random_state": 42,
+        "split_rows": {
+          "train": 33484,
+          "validation": 8372,
+          "test": 10464
+        },
+        "MAE": 15.977309339719556,
+        "MSE": 508.63337993052403,
+        "RMSE": 22.552901807317923,
+        "R2": 0.6782285120696402,
+        "features": [
+          "LeadTime",
+          "ArrivalDateYear",
+          "ArrivalDateWeekNumber",
+          "ArrivalDateDayOfMonth",
+          "StaysInWeekendNights",
+          "StaysInWeekNights",
+          "Adults",
+          "Children",
+          "Babies",
+          "IsRepeatedGuest",
+          "PreviousCancellations",
+          "PreviousBookingsNotCanceled",
+          "RequiredCarParkingSpaces",
+          "TotalOfSpecialRequests",
+          "ArrivalDateMonth",
+          "Meal",
+          "Country",
+          "MarketSegment",
+          "DistributionChannel",
+          "ReservedRoomType",
+          "DepositType",
+          "CustomerType"
+        ],
+        "artifact_path": "artifacts/regression/linear_regression/baseline.joblib.gz",
+        "evaluation_set": "test",
+        "artifact_exists": true
+      },
+      {
+        "task": "regression",
+        "mode": "evaluate",
+        "model": "hist_gradient_boosting",
+        "variant": "baseline",
+        "random_state": 42,
+        "split_rows": {
+          "train": 33484,
+          "validation": 8372,
+          "test": 10464
+        },
+        "MAE": 11.90429095371982,
+        "MSE": 330.3232935262845,
+        "RMSE": 18.174798307719524,
+        "R2": 0.791030982531017,
+        "features": [
+          "LeadTime",
+          "ArrivalDateYear",
+          "ArrivalDateWeekNumber",
+          "ArrivalDateDayOfMonth",
+          "StaysInWeekendNights",
+          "StaysInWeekNights",
+          "Adults",
+          "Children",
+          "Babies",
+          "IsRepeatedGuest",
+          "PreviousCancellations",
+          "PreviousBookingsNotCanceled",
+          "RequiredCarParkingSpaces",
+          "TotalOfSpecialRequests",
+          "ArrivalDateMonth",
+          "Meal",
+          "Country",
+          "MarketSegment",
+          "DistributionChannel",
+          "ReservedRoomType",
+          "DepositType",
+          "CustomerType"
+        ],
+        "artifact_path": "artifacts/regression/hist_gradient_boosting/baseline.joblib.gz",
+        "evaluation_set": "test",
+        "artifact_exists": true
+      },
+      {
+        "task": "regression",
+        "mode": "evaluate",
+        "model": "random_forest",
+        "variant": "baseline",
+        "random_state": 42,
+        "split_rows": {
+          "train": 33484,
+          "validation": 8372,
+          "test": 10464
+        },
+        "MAE": 10.316999260824927,
+        "MSE": 301.06703239053905,
+        "RMSE": 17.3512833067338,
+        "R2": 0.8095390691969252,
+        "features": [
+          "LeadTime",
+          "ArrivalDateYear",
+          "ArrivalDateWeekNumber",
+          "ArrivalDateDayOfMonth",
+          "StaysInWeekendNights",
+          "StaysInWeekNights",
+          "Adults",
+          "Children",
+          "Babies",
+          "IsRepeatedGuest",
+          "PreviousCancellations",
+          "PreviousBookingsNotCanceled",
+          "RequiredCarParkingSpaces",
+          "TotalOfSpecialRequests",
+          "ArrivalDateMonth",
+          "Meal",
+          "Country",
+          "MarketSegment",
+          "DistributionChannel",
+          "ReservedRoomType",
+          "DepositType",
+          "CustomerType"
+        ],
+        "artifact_path": "artifacts/regression/random_forest/baseline.joblib.gz",
+        "evaluation_set": "test",
+        "artifact_exists": true
+      }
+    ],
     "leader": {
       "task": "regression",
       "mode": "train",
@@ -958,9 +1088,16 @@ window.dashboardData = {
       "evaluation_set": "validation",
       "artifact_exists": true
     },
-    "selection_status": "not_finalized",
-    "selection_criterion": "Lowest validation RMSE (derived for display; no saved selection file)",
-    "selected": null,
+    "selection_status": "finalized",
+    "selection_criterion": "Lowest validation RMSE (tie-break: higher validation R2) across baseline and tuned models",
+    "selected": {
+      "model": "random_forest",
+      "variant": "baseline",
+      "validation_rmse": 16.565785344805853,
+      "validation_mae": 10.262910347224445,
+      "validation_r2": 0.8225602858482091,
+      "criterion": "Lowest validation RMSE (tie-break: higher validation R2) across baseline and tuned models"
+    },
     "plots": {}
   },
   "classification": {

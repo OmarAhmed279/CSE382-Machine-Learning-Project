@@ -1,0 +1,8 @@
+{
+  "model": "random_forest",
+  "variant": "baseline",
+  "validation_rmse": 16.565785344805853,
+  "validation_mae": 10.262910347224445,
+  "validation_r2": 0.8225602858482091,
+  "criterion": "Lowest validation RMSE (tie-break: higher validation R2) across baseline and tuned models"
+}

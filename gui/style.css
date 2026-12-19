@@ -216,6 +216,8 @@ main { min-height: calc(100vh - 70px); }
 .data-table tr.row-selected td { background: #152238; color: #e6f0ff; }
 .data-table tr.row-muted td { color: #777c86; }
 .empty-state { margin: 0; padding: 16px; border: 1px dashed #343943; color: #8d929c; font: 12px/1.7 var(--mono); background: #101216; }
+.status-ready { color: var(--green); font-weight: 600; }
+.status-missing { color: var(--amber); font-weight: 600; }
 .muted-text { color: #858a94; font: 11px/1.6 var(--mono); }
 .form-panel { min-width: 0; border: 1px solid #3a3e47; background: #171a20; box-shadow: 0 24px 70px #0006; }
 .form-body { padding: 22px 24px 24px; }

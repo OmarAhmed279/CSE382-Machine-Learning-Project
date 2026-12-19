@@ -26,7 +26,7 @@
 
       <div class="top-actions">
         <span class="shortcut">Ctrl + Shift + M</span>
-        <button class="run-button" data-view-link="overview">City ML <kbd>?</kbd></button>
+        <button class="run-button" data-view-link="overview">City ML <kbd>M</kbd></button>
       </div>
     </header>
 
@@ -60,7 +60,7 @@
             <div class="editor-titlebar">
               <div class="editor-brand"><span class="mini-mark"></span> city-ml</div>
               <div class="editor-command">Search results <kbd>Ctrl K</kbd></div>
-              <div class="window-tools">- ? x</div>
+              <div class="window-tools">&minus; &#9633; &times;</div>
             </div>
             <div class="editor-tabs">
               <span class="active">benchmarks.md</span>
@@ -70,13 +70,13 @@
             <div class="editor-body">
               <aside class="file-tree">
                 <p>PROJECT</p>
-                <span>? data</span>
+                <span>&#9656; data</span>
                 <span class="file">H2.csv</span>
-                <span>? src</span>
+                <span>&#9656; src</span>
                 <span class="file blue">regression.py</span>
                 <span class="file purple">classification.py</span>
                 <span class="file green">clustering.py</span>
-                <span>? outputs</span>
+                <span>&#9656; outputs</span>
                 <span class="file">metrics.json</span>
                 <span class="file">plots/</span>
               </aside>
@@ -107,7 +107,7 @@
                 <div class="tiny-chart"><i style="--h:34%"></i><i style="--h:48%"></i><i style="--h:42%"></i><i style="--h:67%"></i><i style="--h:58%"></i><i style="--h:82%"></i><i style="--h:75%"></i><i style="--h:91%"></i></div>
               </aside>
             </div>
-            <div class="editor-status"><span>? City ML</span><span>Python 3.11+ &nbsp; UTF-8 &nbsp; seed: 42</span></div>
+            <div class="editor-status"><span>&#9679; City ML</span><span>Python 3.11+ &nbsp; UTF-8 &nbsp; seed: 42</span></div>
           </div>
         </div>
 
@@ -242,7 +242,7 @@
         <div class="panel-section">
           <div class="panel-heading">
             <h2>Live cancellation prediction</h2>
-            <p>Enter one booking below or upload a CSV with any number of bookings (up to 10 MiB). The server loads the saved classification pipeline and returns P(IsCanceled = 1).</p>
+            <p>Enter one booking below and choose any trained classification model or variant. CSV uploads above use the selected deployment model. The server loads the saved classification pipeline and returns P(IsCanceled = 1).</p>
           </div>
           <div class="form-panel">
             <div class="terminal-head"><span>cancellation_prediction - saved artifact</span><span>POST /api/predict/classification</span></div>
@@ -274,7 +274,7 @@
         <div class="panel-section">
           <div class="panel-heading">
             <h2>Test case inputs</h2>
-            <p>Fill the booking-time fields and choose any trained model variant. Both predictions load saved pipelines without retraining.</p>
+            <p>Fill the booking-time fields and choose any trained model variant. Untrained variants are disabled. Both predictions load saved pipelines without retraining.</p>
           </div>
           <div class="form-panel">
             <div class="terminal-head"><span>test_case - saved artifacts</span><span>POST /api/predict/testcases</span></div>

@@ -278,11 +278,13 @@ def evaluate_regression(model: str = "all", variant: str = "tuned") -> list[dict
 
 def predict_regression(input_data: pd.DataFrame, model: str = "linear_regression", variant: str = "tuned"):
     artifact_path = get_artifact_path(model, variant)
-    if not artifact_path.exists() and variant == "tuned":
-        artifact_path = get_artifact_path(model, "baseline")
-
     if not artifact_path.exists():
-        raise FileNotFoundError(f"{artifact_path} does not exist")
+        raise FileNotFoundError(
+            f"Saved regression artifact not found for {model}/{variant}: {artifact_path} does not exist. "
+            f"Train it first (for example `python main.py train --task regression --model {model}` "
+            f"for baseline or `python main.py tune --task regression --model {model}` for tuned) "
+            "or choose another model/variant."
+        )
 
     pipeline = joblib.load(artifact_path)
     features = REGRESSION_NUMERIC + REGRESSION_CATEGORICAL
